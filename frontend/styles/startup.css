@@ -66,6 +66,65 @@ body {
   pointer-events: none;
 }
 
+/* --------------------------------------------------------------------------
+   Startup Frameless Window Bar & Controls
+   -------------------------------------------------------------------------- */
+
+.startup-window-bar {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 16px;
+  z-index: 10000;
+  pointer-events: none;
+}
+
+.startup-drag-region {
+  flex: 1;
+  height: 100%;
+  pointer-events: auto;
+  -webkit-app-region: drag;
+}
+
+.startup-window-controls {
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  z-index: 10001;
+}
+
+.startup-window-controls .win-btn {
+  background: transparent;
+  border: none;
+  color: var(--text-muted, rgba(239, 223, 202, 0.65));
+  width: 32px;
+  height: 32px;
+  border-radius: 6px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
+  pointer-events: auto;
+  -webkit-app-region: no-drag;
+}
+
+.startup-window-controls .win-btn:hover {
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--text-ivory, #f7efe2);
+}
+
+.startup-window-controls .win-btn--close:hover {
+  background: #e81123;
+  color: #ffffff;
+}
+
 .brand-error {
   display: flex;
   flex-direction: column;

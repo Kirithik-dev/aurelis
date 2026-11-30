@@ -200,6 +200,9 @@ async function initApp() {
   const winMinimize = document.getElementById("win-minimize");
   const winMaximize = document.getElementById("win-maximize");
   const winClose = document.getElementById("win-close");
+  const startupWinMinimize = document.getElementById("startup-win-minimize");
+  const startupWinMaximize = document.getElementById("startup-win-maximize");
+  const startupWinClose = document.getElementById("startup-win-close");
 
   // Views & Navigation
   const mainContentEl = document.querySelector(".main-content");
@@ -2358,11 +2361,6 @@ async function initApp() {
           }
         }
       });
-  }
-          // Ignore fallback status error
-        }
-      }
-    });
     return airWebcamTransition;
   }
 
@@ -7319,6 +7317,13 @@ async function initApp() {
       showFeedback(formatError(err));
     }
   });
+  startupWinMinimize?.addEventListener("click", async () => {
+    try {
+      await windowMinimize();
+    } catch (err) {
+      console.error("Startup window minimize failed:", err);
+    }
+  });
 
   async function toggleMaximize() {
     try {
@@ -7330,6 +7335,7 @@ async function initApp() {
     }
   }
   winMaximize?.addEventListener("click", toggleMaximize);
+  startupWinMaximize?.addEventListener("click", toggleMaximize);
 
   winClose?.addEventListener("click", async () => {
     try {
@@ -7337,6 +7343,13 @@ async function initApp() {
     } catch (err) {
       console.error("Window close failed:", err);
       showFeedback(formatError(err));
+    }
+  });
+  startupWinClose?.addEventListener("click", async () => {
+    try {
+      await windowClose();
+    } catch (err) {
+      console.error("Startup window close failed:", err);
     }
   });
 
@@ -7350,10 +7363,16 @@ async function initApp() {
   }
 
   function updateMaximizeIcon(isMax) {
-    if (!winMaximize) return;
-    winMaximize.dataset.maximized = isMax ? "true" : "false";
-    winMaximize.title = isMax ? "Restore" : "Maximize";
-    winMaximize.setAttribute("aria-label", isMax ? "Restore window" : "Maximize window");
+    if (winMaximize) {
+      winMaximize.dataset.maximized = isMax ? "true" : "false";
+      winMaximize.title = isMax ? "Restore" : "Maximize";
+      winMaximize.setAttribute("aria-label", isMax ? "Restore window" : "Maximize window");
+    }
+    if (startupWinMaximize) {
+      startupWinMaximize.dataset.maximized = isMax ? "true" : "false";
+      startupWinMaximize.title = isMax ? "Restore" : "Maximize";
+      startupWinMaximize.setAttribute("aria-label", isMax ? "Restore window" : "Maximize window");
+    }
   }
 
   window.addEventListener("resize", checkMaximizeState);
@@ -8272,23 +8291,38 @@ async function initApp() {
   // Coordinate startup readiness and smooth transition from fluted-glass screen
   async function performStartupSequence() {
     const startupStartTime = Date.now();
+    function logStage(stage, status, detail = "") {
+      const ts = new Date().toISOString();
+      const prefix = `[AURELIS Startup ${ts}] ${stage}: ${status.toUpperCase()}`;
+      if (status === "failed") {
+        console.error(`${prefix} - ${detail}`);
+      } else {
+        console.log(detail ? `${prefix} - ${detail}` : prefix);
+      }
+    }
+
+    logStage("lifecycle", "started", "Beginning AURELIS frontend startup sequence");
     if (startupError) startupError.hidden = true;
     if (startupIndicator) startupIndicator.hidden = false;
     if (startupStatus) startupStatus.textContent = "Connecting to AURELIS audio engine & library...";
 
     try {
       // 1. Resolve user identity and dynamic greeting
+      logStage("identity", "started", "Resolving listener identity greeting");
+      const idStart = performance.now();
       let userGreetingName = "Listener";
       try {
         const resolved = await systemGetUserGreeting();
         if (resolved && resolved.trim()) {
           userGreetingName = resolved.trim();
         }
-      } catch {
+      } catch (err) {
         // Fall back to stored or neutral greeting name cleanly
         const local = window.localStorage?.getItem("aurelis.userName");
         if (local && local.trim()) userGreetingName = local.trim();
+        logStage("identity", "degraded", `Fallback greeting used: ${err?.message || err}`);
       }
+      logStage("identity", "completed", `Listener greeting '${userGreetingName}' resolved in ${(performance.now() - idStart).toFixed(1)}ms`);
 
       if (greetingText) {
         const tod = getTimeOfDayGreeting();
@@ -8296,26 +8330,39 @@ async function initApp() {
       }
 
       // 2. Load essential SQLite settings & Reduced Motion configuration
+      logStage("settings", "started", "Retrieving app preferences from SQLite database");
+      const settingsStart = performance.now();
       if (startupStatus) startupStatus.textContent = "Loading audio preferences & settings...";
       appSettings = await settingsGet();
       document.documentElement.dataset.reducedMotion = String(Boolean(appSettings.reducedMotion));
+      logStage("settings", "completed", `Settings loaded in ${(performance.now() - settingsStart).toFixed(1)}ms (schema v${appSettings.schemaVersion})`);
 
       // 3. Initialize AIR status
+      logStage("air", "started", "Connecting to AURELIS AIR service");
+      const airStart = performance.now();
       try {
         airRuntimeStatus = await airGetStatus();
         if (airRuntimeStatus?.active && airRuntimeStatus?.activeMode === "webcam") {
           warmAirWebcamSystem(airRuntimeStatus.settings?.preferredWebcamId).catch(() => {});
         }
-      } catch {
-        // Non-fatal on mock/desktop variants
+        logStage("air", "completed", `AIR initialized in ${(performance.now() - airStart).toFixed(1)}ms (mode: ${airRuntimeStatus?.activeMode})`);
+      } catch (err) {
+        logStage("air", "degraded", `Non-fatal AIR init: ${err?.message || err}`);
       }
       renderSettingsAndAirUI();
 
       // 4. Load library tracks and active playback engine state
+      logStage("library", "started", "Loading music library tracks and registered folders");
+      const libStart = performance.now();
       if (startupStatus) startupStatus.textContent = "Preparing your listening space...";
       await refreshLibrary();
+      logStage("library", "completed", `Library loaded in ${(performance.now() - libStart).toFixed(1)}ms (${tracks.length} tracks, ${folders.length} folders)`);
+
+      logStage("playback", "started", "Retrieving initial audio engine playback state");
+      const pbStart = performance.now();
       const initialPlayback = await playbackGetState();
       renderPlaybackState(initialPlayback);
+      logStage("playback", "completed", `Playback state retrieved in ${(performance.now() - pbStart).toFixed(1)}ms (status: ${initialPlayback.status})`);
 
       // 5. Navigate to Home view
       navigateTo("home", false);
@@ -8324,12 +8371,14 @@ async function initApp() {
       const elapsed = Date.now() - startupStartTime;
       const minDuration = 2200; // 2.2 seconds minimum to experience the cinematic atmosphere
       const remaining = Math.max(0, minDuration - elapsed);
+      logStage("transition", "started", `Holding splash for remaining ${remaining}ms (elapsed: ${elapsed}ms, min: ${minDuration}ms)`);
 
       window.setTimeout(() => {
         if (aurelisStartup) {
           aurelisStartup.classList.add("is-hidden");
           window.setTimeout(() => {
             aurelisStartup.hidden = true;
+            logStage("transition", "completed", "Startup screen dismissed into main application");
 
             // Prompt for first-launch listener identity if not yet configured
             checkFirstLaunchIdentity(userGreetingName);
@@ -8337,6 +8386,7 @@ async function initApp() {
         }
       }, remaining);
     } catch (err) {
+      logStage("lifecycle", "failed", err?.message || String(err));
       console.error("Startup sequence failed:", err);
       if (startupIndicator) startupIndicator.hidden = true;
       if (startupStatus) startupStatus.textContent = "Initialisation halted.";
