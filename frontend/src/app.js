@@ -1014,8 +1014,8 @@ async function initApp() {
     const upHeaderRow = document.createElement("div");
     upHeaderRow.className = "dock-queue-header-row";
     const upTitle = document.createElement("span");
-    upTitle.textContent = upcoming.length > 4 
-      ? `Up Next (4 of ${upcoming.length})` 
+    upTitle.textContent = upcoming.length > 4
+      ? `Up Next (4 of ${upcoming.length})`
       : `Up Next (${upcoming.length})`;
     const clearBtn = document.createElement("button");
     clearBtn.type = "button";
@@ -2271,7 +2271,7 @@ async function initApp() {
 
   function syncWebcamLifecycle(status) {
     airWebcamTransition = airWebcamTransition
-      .catch(() => {})
+      .catch(() => { })
       .then(async () => {
         // Push-to-detect requirement: Only capture camera while shortcut key is actively held
         const isAirActive = Boolean(status?.active || airRuntimeStatus?.active);
@@ -2292,7 +2292,7 @@ async function initApp() {
             try {
               const readyStatus = await airSetWebcamStatus("ready", null);
               applyAirRuntimeStatus(readyStatus, { skipLifecycle: true });
-            } catch {}
+            } catch { }
           }
           return;
         }
@@ -2554,10 +2554,9 @@ async function initApp() {
       modeBox.className = "air-info-block";
       modeBox.innerHTML = `
         <h4>Step 2: Choose Camera Mode &amp; Calibrate (${isPhone ? "Phone Mode" : "Webcam Mode"})</h4>
-        <p style="margin: 4px 0 8px;">${
-          isPhone
-            ? "Phone Mode opens an encrypted local HTTPS listener on your Wi-Fi network. Generate a QR code above to pair your phone."
-            : "Webcam Mode tracks one hand locally from your laptop or USB webcam. Toggle AURELIS AIR On above to activate tracking."
+        <p style="margin: 4px 0 8px;">${isPhone
+          ? "Phone Mode opens an encrypted local HTTPS listener on your Wi-Fi network. Generate a QR code above to pair your phone."
+          : "Webcam Mode tracks one hand locally from your laptop or USB webcam. Toggle AURELIS AIR On above to activate tracking."
         }</p>
         <ul>
           <li>Sit 45–90 cm from the lens with even light illuminating the palm side of your hand.</li>
@@ -3131,9 +3130,8 @@ async function initApp() {
     }
     collectionTitle.textContent = collection.title;
     collectionDesc.textContent = collection.description;
-    collectionCount.textContent = `${collection.tracksList.length} ${
-      collection.tracksList.length === 1 ? "track" : "tracks"
-    }`;
+    collectionCount.textContent = `${collection.tracksList.length} ${collection.tracksList.length === 1 ? "track" : "tracks"
+      }`;
     const hashes = collectDistinctArtworkHashes(collection.tracksList, 4);
     if (hashes.length === 0) {
       delete collectionCollage.dataset.collageKey;
@@ -5947,11 +5945,11 @@ async function initApp() {
 
     const filtered = q
       ? tracks.filter(
-          (t) =>
-            t.title.toLowerCase().includes(q) ||
-            t.artist.toLowerCase().includes(q) ||
-            t.album.toLowerCase().includes(q),
-        )
+        (t) =>
+          t.title.toLowerCase().includes(q) ||
+          t.artist.toLowerCase().includes(q) ||
+          t.album.toLowerCase().includes(q),
+      )
       : [...tracks];
 
     filtered.sort((a, b) => {
@@ -6364,9 +6362,8 @@ async function initApp() {
   }
 
   function openImportModal(candidates) {
-    importSummaryEl.textContent = `${candidates.length} new ${
-      candidates.length === 1 ? "track" : "tracks"
-    } discovered. Confirm to add them to Your Library.`;
+    importSummaryEl.textContent = `${candidates.length} new ${candidates.length === 1 ? "track" : "tracks"
+      } discovered. Confirm to add them to Your Library.`;
     importListEl.innerHTML = "";
 
     for (const cand of candidates) {
@@ -6385,9 +6382,8 @@ async function initApp() {
 
       const meta = document.createElement("div");
       meta.className = "import-meta";
-      meta.textContent = `${cand.artist} — ${cand.album} · ${cand.format} (${
-        cand.durationMs != null ? formatTime(cand.durationMs) : "--:--"
-      })`;
+      meta.textContent = `${cand.artist} — ${cand.album} · ${cand.format} (${cand.durationMs != null ? formatTime(cand.durationMs) : "--:--"
+        })`;
 
       fields.append(titleInput, meta);
 
@@ -7576,7 +7572,7 @@ async function initApp() {
   airModeWebcamBtn?.addEventListener("click", () => {
     const prior = getAirSettings();
     if (prior.enabled) {
-      warmAirWebcamSystem(prior.preferredWebcamId).catch(() => {});
+      warmAirWebcamSystem(prior.preferredWebcamId).catch(() => { });
     }
     saveAppSettingsPatch({ air: { cameraMode: "webcam" } });
   });
@@ -7589,7 +7585,7 @@ async function initApp() {
     const selectedId = airWebcamDeviceSelect.value || null;
     const prior = getAirSettings();
     if (prior.enabled && prior.cameraMode === "webcam") {
-      warmAirWebcamSystem(selectedId).catch(() => {});
+      warmAirWebcamSystem(selectedId).catch(() => { });
     }
     saveAppSettingsPatch({ air: { preferredWebcamId: selectedId } });
   });
@@ -8343,7 +8339,7 @@ async function initApp() {
       try {
         airRuntimeStatus = await airGetStatus();
         if (airRuntimeStatus?.active && airRuntimeStatus?.activeMode === "webcam") {
-          warmAirWebcamSystem(airRuntimeStatus.settings?.preferredWebcamId).catch(() => {});
+          warmAirWebcamSystem(airRuntimeStatus.settings?.preferredWebcamId).catch(() => { });
         }
         logStage("air", "completed", `AIR initialized in ${(performance.now() - airStart).toFixed(1)}ms (mode: ${airRuntimeStatus?.activeMode})`);
       } catch (err) {
@@ -8369,7 +8365,7 @@ async function initApp() {
 
       // 6. Transition smoothly out of startup loading screen into AURELIS (minimum duration respected)
       const elapsed = Date.now() - startupStartTime;
-      const minDuration = 2200; // 2.2 seconds minimum to experience the cinematic atmosphere
+      const minDuration = 3200; // 3.85 seconds minimum to experience the cinematic atmosphere
       const remaining = Math.max(0, minDuration - elapsed);
       logStage("transition", "started", `Holding splash for remaining ${remaining}ms (elapsed: ${elapsed}ms, min: ${minDuration}ms)`);
 
