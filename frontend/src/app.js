@@ -1607,8 +1607,8 @@ async function initApp() {
     if (tracks.length === 0) return null;
     return (
       currentSnapshot?.currentTrack ??
-      tracks.find((t) => t.id === currentSnapshot?.currentTrackId) ??
-      tracks.find((t) => t.filePath === currentSnapshot?.filePath) ??
+      (currentSnapshot?.currentTrackId ? tracks.find((t) => t.id === currentSnapshot.currentTrackId) : null) ??
+      (currentSnapshot?.filePath ? tracks.find((t) => t.filePath === currentSnapshot.filePath) : null) ??
       recentTracks[0] ??
       tracks[0]
     );
@@ -2143,7 +2143,7 @@ async function initApp() {
       neutralY: Number.isFinite(raw.neutralY) ? Number(raw.neutralY) : 0.52,
       volumeSpan: Number.isFinite(raw.volumeSpan) ? Number(raw.volumeSpan) : 0.32,
       calibrated: Boolean(raw.calibrated),
-      activationShortcut: raw.activationShortcut || "Left Ctrl",
+      activationShortcut: raw.activationShortcut || appSettings?.air?.activationShortcut || "Left Ctrl",
     };
   }
 
@@ -2267,87 +2267,98 @@ async function initApp() {
   }
 
   function syncWebcamLifecycle(status) {
-    airWebcamTransition = airWebcamTransition.then(async () => {
-      // Push-to-detect requirement: Only capture camera while shortcut key is actively held
-      const shouldRunWebcam = Boolean(
-        status?.active &&
-        status?.activeMode === "webcam" &&
-        isShortcutDetectionActive
-      );
-      if (!shouldRunWebcam) {
-        if (webcamActiveSession || webcamTracker.running) {
-          webcamTracker.stop();
-        }
-        webcamActiveSession = false;
-        activeWebcamId = "";
-        latestRawLandmarks = null;
-        if (status?.active && status?.activeMode === "webcam" && status?.cameraStatus === "detecting") {
-          try {
-            await airSetWebcamStatus("ready", null);
-          } catch {}
-        }
-        return;
-      }
-
-      const wantedDeviceId = status.settings?.preferredWebcamId || "";
-      if (webcamActiveSession && activeWebcamId === wantedDeviceId && webcamTracker.running) {
-        return;
-      }
-
-      webcamActiveSession = true;
-      activeWebcamId = wantedDeviceId;
-      try {
-        await airSetWebcamStatus("detecting", null);
-
-        await webcamTracker.start({
-          videoEl: airWebcamVideo,
-          canvasEl: airWebcamCanvas,
-          deviceId: wantedDeviceId || null,
-          onFrameLandmarks: async ({ landmarks, confidence, timestampMs }) => {
-            if (!airRuntimeStatus?.active || airRuntimeStatus?.activeMode !== "webcam") return;
-            // Only process frames when push-to-detect shortcut is actively held
-            if (!isShortcutDetectionActive) return;
-            latestRawLandmarks = landmarks;
+    airWebcamTransition = airWebcamTransition
+      .catch(() => {})
+      .then(async () => {
+        // Push-to-detect requirement: Only capture camera while shortcut key is actively held
+        const isAirActive = Boolean(status?.active || airRuntimeStatus?.active);
+        const mode = status?.activeMode || airRuntimeStatus?.activeMode || "webcam";
+        const shouldRunWebcam = Boolean(
+          isAirActive &&
+          mode === "webcam" &&
+          isShortcutDetectionActive
+        );
+        if (!shouldRunWebcam) {
+          if (webcamActiveSession || webcamTracker.running) {
+            webcamTracker.stop();
+          }
+          webcamActiveSession = false;
+          activeWebcamId = "";
+          latestRawLandmarks = null;
+          if (isAirActive && mode === "webcam" && (status?.cameraStatus === "detecting" || airRuntimeStatus?.cameraStatus === "detecting")) {
             try {
-              const updated = await airProcessWebcamLandmarks({
-                landmarks,
-                confidence,
-                timestampMs,
-                currentVolume: currentSnapshot?.volume ?? 0.85,
-              });
-              airRuntimeStatus = updated;
-              renderAirTelemetry(updated);
-            } catch {
-              // Transient frame IPC error; continue tracking cleanly.
-            }
-          },
-          onCameraProblem: async (msg) => {
-            webcamActiveSession = false;
-            activeWebcamId = "";
-            latestRawLandmarks = null;
-            try {
-              const next = await airSetWebcamStatus("error", msg);
-              applyAirRuntimeStatus(next, { skipLifecycle: true });
-            } catch {
-              // Ignore teardown errors
-            }
-          },
-          onDeviceChange: () => {
-            refreshWebcamDeviceList();
-          },
-        });
-      } catch (err) {
-        webcamActiveSession = false;
-        activeWebcamId = "";
-        latestRawLandmarks = null;
-        const statusKey =
-          err?.name === "NotAllowedError" || err?.name === "PermissionDeniedError"
-            ? "denied"
-            : "error";
+              const readyStatus = await airSetWebcamStatus("ready", null);
+              applyAirRuntimeStatus(readyStatus, { skipLifecycle: true });
+            } catch {}
+          }
+          return;
+        }
+
+        const wantedDeviceId = status?.settings?.preferredWebcamId || airRuntimeStatus?.settings?.preferredWebcamId || "";
+        if (webcamActiveSession && activeWebcamId === wantedDeviceId && webcamTracker.running) {
+          return;
+        }
+
+        webcamActiveSession = true;
+        activeWebcamId = wantedDeviceId;
         try {
-          const next = await airSetWebcamStatus(statusKey, formatCameraError(err));
-          applyAirRuntimeStatus(next, { skipLifecycle: true });
-        } catch {
+          const detectingStatus = await airSetWebcamStatus("detecting", null);
+          applyAirRuntimeStatus(detectingStatus, { skipLifecycle: true });
+
+          await webcamTracker.start({
+            videoEl: airWebcamVideo,
+            canvasEl: airWebcamCanvas,
+            deviceId: wantedDeviceId || null,
+            onFrameLandmarks: async ({ landmarks, confidence, timestampMs }) => {
+              if (!airRuntimeStatus?.active || airRuntimeStatus?.activeMode !== "webcam") return;
+              // Only process frames when push-to-detect shortcut is actively held
+              if (!isShortcutDetectionActive) return;
+              latestRawLandmarks = landmarks;
+              try {
+                const updated = await airProcessWebcamLandmarks({
+                  landmarks,
+                  confidence,
+                  timestampMs,
+                  currentVolume: currentSnapshot?.volume ?? 0.85,
+                });
+                airRuntimeStatus = updated;
+                renderAirTelemetry(updated);
+              } catch {
+                // Transient frame IPC error; continue tracking cleanly.
+              }
+            },
+            onCameraProblem: async (msg) => {
+              webcamActiveSession = false;
+              activeWebcamId = "";
+              latestRawLandmarks = null;
+              try {
+                const next = await airSetWebcamStatus("error", msg);
+                applyAirRuntimeStatus(next, { skipLifecycle: true });
+              } catch {
+                // Ignore teardown errors
+              }
+            },
+            onDeviceChange: () => {
+              refreshWebcamDeviceList();
+            },
+          });
+        } catch (err) {
+          webcamActiveSession = false;
+          activeWebcamId = "";
+          latestRawLandmarks = null;
+          const statusKey =
+            err?.name === "NotAllowedError" || err?.name === "PermissionDeniedError"
+              ? "denied"
+              : "error";
+          try {
+            const next = await airSetWebcamStatus(statusKey, formatCameraError(err));
+            applyAirRuntimeStatus(next, { skipLifecycle: true });
+          } catch {
+            // Ignore status persistence error
+          }
+        }
+      });
+  }
           // Ignore fallback status error
         }
       }
@@ -3636,6 +3647,9 @@ async function initApp() {
     try {
       showPlaylistsFeedback(null);
       const updated = await playlistCustomize(targetId, trimmed, coverMode, sourcePath);
+      if (updated?.artworkPath) {
+        artworkCache.delete(updated.artworkPath);
+      }
       pushNotification(`Updated playlist "${updated.name}".`);
 
       if (activeCollection?.kind === "playlist" && activeCollection.playlistId === updated.id) {
@@ -3654,6 +3668,8 @@ async function initApp() {
           artworkPath: updated.artworkPath ?? null,
           artworkHashes: updated.artworkHashes ?? [],
         };
+        lastDetailBackdropKey = "";
+        lastDetailVinylKey = "";
         if (!views.playlistDetail.hidden) {
           renderPlaylistDetailHeader();
           renderPlaylistDetailArtwork(activePlaylistDetail);
@@ -8103,15 +8119,16 @@ async function initApp() {
       if (isShortcutDetectionActive) return;
       isShortcutDetectionActive = true;
       try {
-        await airSetDetectionActive(true);
+        const updated = await airSetDetectionActive(true);
+        airRuntimeStatus = updated;
       } catch {
         // Ignore
       }
+      renderSettingsAndAirUI();
       if (airRuntimeStatus) {
-        renderSettingsAndAirUI();
         renderAirTelemetry(airRuntimeStatus);
-        syncWebcamLifecycle(airRuntimeStatus);
       }
+      syncWebcamLifecycle(airRuntimeStatus);
       if (airTelHand) {
         airTelHand.textContent = "Detecting Hand — Hold key";
       }
@@ -8122,15 +8139,16 @@ async function initApp() {
       if (!isShortcutDetectionActive) return;
       isShortcutDetectionActive = false;
       try {
-        await airSetDetectionActive(false);
+        const updated = await airSetDetectionActive(false);
+        airRuntimeStatus = updated;
       } catch {
         // Ignore
       }
+      renderSettingsAndAirUI();
       if (airRuntimeStatus) {
-        renderSettingsAndAirUI();
         renderAirTelemetry(airRuntimeStatus);
-        syncWebcamLifecycle(airRuntimeStatus);
       }
+      syncWebcamLifecycle(airRuntimeStatus);
       if (airTelHand) {
         airTelHand.textContent = "Standby (Hold shortcut to detect)";
       }
@@ -8142,15 +8160,16 @@ async function initApp() {
     if (isShortcutDetectionActive) {
       isShortcutDetectionActive = false;
       try {
-        await airSetDetectionActive(false);
+        const updated = await airSetDetectionActive(false);
+        airRuntimeStatus = updated;
       } catch {
         // Ignore
       }
+      renderSettingsAndAirUI();
       if (airRuntimeStatus) {
-        renderSettingsAndAirUI();
         renderAirTelemetry(airRuntimeStatus);
-        syncWebcamLifecycle(airRuntimeStatus);
       }
+      syncWebcamLifecycle(airRuntimeStatus);
       if (airTelHand) {
         airTelHand.textContent = "Standby (Hold shortcut to detect)";
       }
@@ -8208,8 +8227,51 @@ async function initApp() {
   initHeroWaveform();
   renderNotifications();
   loadingEl.hidden = false;
+  // --- First-Launch Identity Onboarding Modal ---
+  const firstLaunchModal = document.getElementById("first-launch-modal");
+  const firstLaunchNameInput = document.getElementById("first-launch-name-input");
+  const btnFirstLaunchConfirm = document.getElementById("btn-first-launch-confirm");
+  const btnFirstLaunchSkip = document.getElementById("btn-first-launch-skip");
+
+  function checkFirstLaunchIdentity(defaultName) {
+    if (!firstLaunchModal) return;
+    const isFirstTime = !appSettings?.displayName && !window.localStorage?.getItem("aurelis.onboardingDone");
+    if (isFirstTime) {
+      if (firstLaunchNameInput) {
+        firstLaunchNameInput.value = defaultName && defaultName !== "Listener" ? defaultName : "";
+      }
+      firstLaunchModal.hidden = false;
+      requestAnimationFrame(() => firstLaunchNameInput?.focus());
+    }
+  }
+
+  btnFirstLaunchConfirm?.addEventListener("click", async () => {
+    const rawVal = firstLaunchNameInput?.value?.trim();
+    const chosenName = rawVal && rawVal.length > 0 ? rawVal : "Listener";
+    try {
+      await saveAppSettingsPatch({ displayName: chosenName });
+      window.localStorage?.setItem("aurelis.onboardingDone", "true");
+      window.localStorage?.setItem("aurelis.userName", chosenName);
+      if (greetingText) {
+        const tod = getTimeOfDayGreeting();
+        greetingText.textContent = `${tod}, ${chosenName}.`;
+      }
+      pushNotification(`Welcome to AURELIS, ${chosenName}.`);
+    } catch {
+      // Ignore
+    } finally {
+      firstLaunchModal.hidden = true;
+    }
+  });
+
+  btnFirstLaunchSkip?.addEventListener("click", () => {
+    window.localStorage?.setItem("aurelis.onboardingDone", "true");
+    firstLaunchModal.hidden = true;
+  });
+
   // Coordinate startup readiness and smooth transition from fluted-glass screen
   async function performStartupSequence() {
+    const startupStartTime = Date.now();
     if (startupError) startupError.hidden = true;
     if (startupIndicator) startupIndicator.hidden = false;
     if (startupStatus) startupStatus.textContent = "Connecting to AURELIS audio engine & library...";
@@ -8258,14 +8320,22 @@ async function initApp() {
       // 5. Navigate to Home view
       navigateTo("home", false);
 
-      // 6. Transition smoothly out of startup loading screen into AURELIS
-      if (aurelisStartup) {
-        // Allow user a moment to experience the personalised greeting before fading out
-        aurelisStartup.classList.add("is-hidden");
-        window.setTimeout(() => {
-          aurelisStartup.hidden = true;
-        }, 880);
-      }
+      // 6. Transition smoothly out of startup loading screen into AURELIS (minimum duration respected)
+      const elapsed = Date.now() - startupStartTime;
+      const minDuration = 2200; // 2.2 seconds minimum to experience the cinematic atmosphere
+      const remaining = Math.max(0, minDuration - elapsed);
+
+      window.setTimeout(() => {
+        if (aurelisStartup) {
+          aurelisStartup.classList.add("is-hidden");
+          window.setTimeout(() => {
+            aurelisStartup.hidden = true;
+
+            // Prompt for first-launch listener identity if not yet configured
+            checkFirstLaunchIdentity(userGreetingName);
+          }, 880);
+        }
+      }, remaining);
     } catch (err) {
       console.error("Startup sequence failed:", err);
       if (startupIndicator) startupIndicator.hidden = true;

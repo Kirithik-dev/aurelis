@@ -892,8 +892,8 @@ mod tests {
 
         let p1 = dir.join("t1.mp3");
         let p2 = dir.join("t2.mp3");
-        write_test_mp3(&p1, 200);
-        write_test_mp3(&p2, 200);
+        write_test_mp3(&p1, 20);
+        write_test_mp3(&p2, 20);
 
         let ctx = vec![
             ("id1".to_string(), p1.display().to_string()),
@@ -1069,8 +1069,8 @@ mod tests {
 
         let p1 = dir.join("t1.mp3");
         let p2 = dir.join("t2.mp3");
-        write_test_mp3(&p1, 200);
-        write_test_mp3(&p2, 200);
+        write_test_mp3(&p1, 20);
+        write_test_mp3(&p2, 20);
 
         let ctx = vec![
             ("id1".to_string(), p1.display().to_string()),

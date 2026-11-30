@@ -60,6 +60,7 @@ static VK_MUTE: AtomicU32 = AtomicU32::new(VK_VOLUME_MUTE);
 // Diagnostics atomics
 static HOOK_INSTALLED: AtomicBool = AtomicBool::new(false);
 static LAST_VK_SEEN: AtomicU32 = AtomicU32::new(0);
+static LAST_SCAN_CODE: AtomicU32 = AtomicU32::new(0);
 static LAST_EVENT_KIND: AtomicU32 = AtomicU32::new(0); // 1 = down, 2 = up
 static PRESS_COUNT: AtomicU32 = AtomicU32::new(0);
 
@@ -78,6 +79,7 @@ pub struct ShortcutDiagnostics {
     pub target_vk: u32,
     pub is_held: bool,
     pub last_vk_seen: u32,
+    pub last_scan_code: u32,
     pub last_event_kind: String,
     pub press_count: u32,
 }
@@ -94,6 +96,7 @@ pub fn get_shortcut_diagnostics() -> ShortcutDiagnostics {
         target_vk: TARGET_VK.load(Ordering::Relaxed),
         is_held: IS_PRESSED.load(Ordering::Relaxed),
         last_vk_seen: LAST_VK_SEEN.load(Ordering::Relaxed),
+        last_scan_code: LAST_SCAN_CODE.load(Ordering::Relaxed),
         last_event_kind: kind_str.to_string(),
         press_count: PRESS_COUNT.load(Ordering::Relaxed),
     }
@@ -283,7 +286,9 @@ unsafe extern "system" fn low_level_keyboard_proc(
     if n_code >= 0 {
         let kbd = *(l_param as *const KbdLlHookStruct);
         let vk = kbd.vk_code;
+        let scan_code = kbd.scan_code;
         LAST_VK_SEEN.store(vk, Ordering::Relaxed);
+        LAST_SCAN_CODE.store(scan_code, Ordering::Relaxed);
 
         let is_down = (w_param as u32) == WM_KEYDOWN || (w_param as u32) == WM_SYSKEYDOWN;
         let is_up = (w_param as u32) == WM_KEYUP || (w_param as u32) == WM_SYSKEYUP;
@@ -322,7 +327,10 @@ unsafe extern "system" fn low_level_keyboard_proc(
         // --- 2. Push-to-Detect AIR Activation Shortcut ---
         let target = TARGET_VK.load(Ordering::Relaxed);
 
-        // Check if event matches target key or modifier variant (handling LLKHF_EXTENDED for Left vs Right)
+        // Check if event matches target key or modifier variant
+        // Windows WH_KEYBOARD_LL hook differentiates Left/Right Shift via scan code:
+        // Left Shift = 0x2A (42), Right Shift = 0x36 (54).
+        // Control and Alt differentiate via LLKHF_EXTENDED (flags & 1).
         let is_air_match = if target == (VK_RCONTROL as u32) {
             vk == (VK_RCONTROL as u32) || (vk == (VK_CONTROL as u32) && (kbd.flags & 1) != 0)
         } else if target == (VK_LCONTROL as u32) {
@@ -332,9 +340,9 @@ unsafe extern "system" fn low_level_keyboard_proc(
         } else if target == (VK_LMENU as u32) {
             vk == (VK_LMENU as u32) || (vk == 0x12 && (kbd.flags & 1) == 0)
         } else if target == (VK_RSHIFT as u32) {
-            vk == (VK_RSHIFT as u32) || (vk == 0x10 && (kbd.flags & 1) != 0)
+            vk == (VK_RSHIFT as u32) || (vk == 0x10 && (scan_code == 0x36 || (kbd.flags & 1) != 0))
         } else if target == (VK_LSHIFT as u32) {
-            vk == (VK_LSHIFT as u32) || (vk == 0x10 && (kbd.flags & 1) == 0)
+            vk == (VK_LSHIFT as u32) || (vk == 0x10 && (scan_code == 0x2A || scan_code == 0))
         } else {
             vk == target
         };
