@@ -1,0 +1,1619 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>AURELIS</title>
+    <link rel="stylesheet" href="styles/tokens.css" />
+    <link rel="stylesheet" href="styles/base.css" />
+    <link rel="stylesheet" href="styles/layout.css" />
+    <link rel="stylesheet" href="styles/startup.css" />
+  </head>
+  <body>
+    <!-- AURELIS Atmospheric Fluted Glass Startup Loading Screen -->
+    <main id="aurelis-startup" class="aurelis-startup" aria-label="AURELIS startup screen">
+      <!-- Moving warm ambient illumination behind the fluted glass -->
+      <div class="ambient-stage" aria-hidden="true">
+        <div class="light-bowl"></div>
+        <div class="light-wing light-wing--left"></div>
+        <div class="light-wing light-wing--right"></div>
+        <div class="light-ribbon"></div>
+        <div class="light-core"></div>
+        <div class="shadow-tongue"></div>
+      </div>
+
+      <!-- Single-pass frosted glass diffusion layer -->
+      <div class="glass-diffusion" aria-hidden="true"></div>
+
+      <!-- Vertical uneven fluted glass panels generated responsively -->
+      <div class="fluted-panels" id="flutedPanels" aria-hidden="true"></div>
+
+      <!-- Deep obsidian/espresso vignette & soft central contrast scrim -->
+      <div class="glass-vignette" aria-hidden="true"></div>
+
+      <!-- Centered AURELIS branding, personalised greeting, and ambient loading indicator -->
+      <section class="brand-centerpiece" aria-live="polite">
+        <h1 class="brand-wordmark">AURELIS</h1>
+        <p class="brand-greeting" id="greetingText">Good evening.</p>
+        <p class="brand-status" id="startupStatus">Preparing your listening space...</p>
+        <div class="loading-indicator" id="startupIndicator" role="status" aria-label="Loading">
+          <span class="loading-indicator__beam"></span>
+        </div>
+        <div class="brand-error" id="startupError" hidden>
+          <p class="brand-error-text" id="startupErrorText">Initialisation encountered a problem.</p>
+          <button id="btn-startup-retry" type="button" class="brand-retry-btn">Retry Initialisation</button>
+        </div>
+      </section>
+    </main>
+
+    <div id="app-frame" class="app-frame">
+      <!-- Restrained animated ambient atmosphere & sparse particles -->
+      <!-- Atmospheric luminous ribbons and ambient bloom -->
+      <div class="ambient-canvas" aria-hidden="true">
+        <svg class="ambient-ribbons" viewBox="0 0 1440 900" fill="none" preserveAspectRatio="none">
+          <path class="ribbon-glow ribbon-glow--1" d="M -100 80 C 280 40, 580 220, 1540 130" />
+          <path class="ribbon-glow ribbon-glow--2" d="M -50 280 C 380 420, 850 260, 1520 460" />
+          <path class="ribbon-glow ribbon-glow--3" d="M 80 720 C 580 580, 1050 780, 1550 680" />
+        </svg>
+        <span class="ambient-bloom ambient-bloom--champagne"></span>
+        <span class="ambient-bloom ambient-bloom--bronze"></span>
+        <span class="ambient-particle" style="left: 14%; animation-delay: 0s; animation-duration: 24s;"></span>
+        <span class="ambient-particle" style="left: 28%; animation-delay: -6s; animation-duration: 30s;"></span>
+        <span class="ambient-particle" style="left: 42%; animation-delay: -12s; animation-duration: 26s;"></span>
+        <span class="ambient-particle" style="left: 58%; animation-delay: -4s; animation-duration: 32s;"></span>
+        <span class="ambient-particle" style="left: 71%; animation-delay: -15s; animation-duration: 28s;"></span>
+        <span class="ambient-particle" style="left: 84%; animation-delay: -9s; animation-duration: 25s;"></span>
+        <span class="ambient-particle" style="left: 22%; animation-delay: -18s; animation-duration: 34s;"></span>
+        <span class="ambient-particle" style="left: 65%; animation-delay: -21s; animation-duration: 29s;"></span>
+      </div>
+
+      <!-- Integrated Top Application Header -->
+      <header class="window-bar">
+        <!-- Left: AURELIS brand & navigation buttons -->
+        <div class="window-bar-left">
+          <div class="window-brand" data-tauri-drag-region>
+            <span class="window-dot" aria-hidden="true"></span>
+            <span class="window-title" data-tauri-drag-region>AURELIS</span>
+          </div>
+
+          <div class="topbar-nav-btns">
+            <button id="btn-nav-back" type="button" class="icon-circle-btn" title="Back" disabled>
+              ←
+            </button>
+            <button id="btn-nav-forward" type="button" class="icon-circle-btn" title="Forward" disabled>
+              →
+            </button>
+          </div>
+        </div>
+
+        <div class="window-bar-drag" data-tauri-drag-region></div>
+
+        <!-- Center: Prominent Search Bar -->
+        <div class="search-shell">
+          <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+            <circle cx="11" cy="11" r="7" />
+            <path d="M20 20l-3.5-3.5" />
+          </svg>
+          <input
+            id="home-search-input"
+            class="search-input"
+            type="search"
+            placeholder="Search songs, artists, albums..."
+            aria-label="Search local library"
+            autocomplete="off"
+          />
+          <div id="home-search-results" class="search-dropdown" hidden></div>
+        </div>
+
+        <div class="window-bar-drag" data-tauri-drag-region></div>
+
+        <!-- Right: Utilities & Window Controls -->
+        <div class="window-bar-right">
+          <div class="topbar-utilities">
+            <button id="btn-notifications" type="button" class="icon-circle-btn" title="Notifications" aria-expanded="false">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+                <path d="M18 8a6 6 0 1 0-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 0 1-3.4 0" />
+              </svg>
+            </button>
+            <div id="notifications-popover" class="notifications-popover" hidden>
+              <div class="popover-header">Notifications</div>
+              <ul id="notifications-list" class="notifications-list"></ul>
+            </div>
+          </div>
+
+          <div class="window-controls">
+            <button id="win-minimize" type="button" class="win-btn" title="Minimize" aria-label="Minimize window">
+              <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true">
+                <path d="M2 6h8" />
+              </svg>
+            </button>
+            <button id="win-maximize" type="button" class="win-btn" title="Maximize" aria-label="Maximize window" data-maximized="false">
+              <svg id="icon-win-maximize" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true">
+                <rect x="2.2" y="2.2" width="7.6" height="7.6" rx="1" />
+              </svg>
+              <svg id="icon-win-restore" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true">
+                <path d="M4 2.2h5.8v5.8M2.2 4h5.8v5.8H2.2z" />
+              </svg>
+            </button>
+            <button id="win-close" type="button" class="win-btn win-btn--close" title="Close" aria-label="Close window">
+              <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true">
+                <path d="M2.5 2.5l7 7M9.5 2.5l-7 7" />
+              </svg>
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <!-- Floating vertically-centred left navigation capsule -->
+      <aside class="nav-rail" aria-label="Primary navigation">
+        <nav class="nav-items">
+          <button type="button" class="nav-item is-active" data-view="home" title="Home">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+              <path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z" />
+            </svg>
+            <span class="nav-label">Home</span>
+          </button>
+
+          <button type="button" class="nav-item" data-view="library" title="Your Library">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+              <path d="M4 19V5a1 1 0 0 1 1-1h3v16H5a1 1 0 0 1-1-1zm6 1V4h4v16h-4zm6 0V7l5 1v12h-5z" />
+            </svg>
+            <span class="nav-label">Your Library</span>
+          </button>
+
+          <button type="button" class="nav-item" data-view="playlists" title="Playlists">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+              <path d="M4 6h12M4 11h12M4 16h8m7-5v7a2 2 0 1 1-2-2h2" />
+            </svg>
+            <span class="nav-label">Playlists</span>
+          </button>
+
+          <button type="button" class="nav-item" data-view="recent" title="Recently Played">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+              <circle cx="12" cy="12" r="9" />
+              <path d="M12 7v5l3 2" />
+            </svg>
+            <span class="nav-label">Recently Played</span>
+          </button>
+
+          <button type="button" class="nav-item" data-view="favorites" title="Favorites">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+              <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" />
+            </svg>
+            <span class="nav-label">Favorites</span>
+          </button>
+
+          <button type="button" class="nav-item" data-view="artists" title="Artists">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+              <circle cx="12" cy="8" r="4" />
+              <path d="M5 20a7 7 0 0 1 14 0" />
+            </svg>
+            <span class="nav-label">Artists</span>
+          </button>
+
+          <button type="button" class="nav-item" data-view="settings" title="Settings">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+              <circle cx="12" cy="12" r="3" />
+              <path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3h.1a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8v.1a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z" />
+            </svg>
+            <span class="nav-label">Settings</span>
+          </button>
+        </nav>
+      </aside>
+
+      <!-- Right-side floating control dock (consistent size, 3 visible icons) -->
+      <aside class="dock-anchor" aria-label="Control dock">
+        <div id="dock-shell" class="dock-shell">
+          <div class="dock-menu">
+            <button id="dock-scroll-up" type="button" class="dock-scroll-hint" aria-label="Scroll dock up" title="Scroll dock up">
+              ▲
+            </button>
+
+            <div id="dock-viewport" class="dock-viewport">
+              <div id="dock-track" class="dock-track">
+                <button type="button" class="dock-icon-btn" data-dock-panel="volume" title="Volume">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+                    <path d="M11 5L6 9H3v6h3l5 4V5zM15.5 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" />
+                  </svg>
+                </button>
+                <button type="button" class="dock-icon-btn" data-dock-panel="equalizer" title="Equalizer">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+                    <path d="M6 4v16M12 4v16M18 4v16M4 14h4M10 9h4M16 15h4" />
+                  </svg>
+                </button>
+                <button type="button" class="dock-icon-btn" data-dock-panel="visualizer" title="Audio Visualizer">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+                    <path d="M4 12v0M8 8v8M12 5v14M16 9v6M20 12v0" stroke-linecap="round" />
+                  </svg>
+                </button>
+                <button type="button" class="dock-icon-btn" data-dock-panel="queue" title="Playback Queue">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+                    <path d="M4 6h12M4 11h12M4 16h8M17 14l4 2.5L17 19v-5z" />
+                  </svg>
+                </button>
+                <button type="button" class="dock-icon-btn" data-dock-panel="enhancements" title="Audio Enhancements">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+                    <path d="M12 3l1.8 4.2L18 9l-4.2 1.8L12 15l-1.8-4.2L6 9l4.2-1.8L12 3z" />
+                  </svg>
+                </button>
+              </div>
+            </div>
+
+            <button id="dock-scroll-down" type="button" class="dock-scroll-hint" aria-label="Scroll dock down" title="Scroll dock down">
+              ▼
+            </button>
+          </div>
+
+          <div id="dock-panel" class="dock-panel">
+            <header class="dock-panel-header">
+              <h2 id="dock-panel-title" class="dock-panel-title">Volume</h2>
+              <span id="dock-panel-badge" class="dock-status-pill">Planned</span>
+            </header>
+            <div id="dock-panel-body" class="dock-panel-body"></div>
+            <button id="dock-back-btn" type="button" class="dock-back-btn">
+              ← Back to dock
+            </button>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Central content area -->
+      <main class="main-content">
+        <!-- ================================================================
+             PAGE 1: HOME DASHBOARD (Default landing view)
+             ================================================================ -->
+        <section id="view-home" class="view-section">
+          <!-- 1. Featured / Now Playing Hero Card -->
+          <section id="home-hero-populated" class="home-hero" hidden>
+            <div class="hero-art-stage">
+              <div id="hero-vinyl" class="hero-vinyl" aria-hidden="true">
+                <span class="vinyl-grooves"></span>
+                <span class="vinyl-label"></span>
+              </div>
+              <div id="home-hero-art" class="hero-art-frame" aria-hidden="true">♪</div>
+            </div>
+
+            <div class="hero-info">
+              <!-- Top row: Eyebrow + Actions -->
+              <div class="hero-header-row">
+                <div class="hero-eyebrow-wrap">
+                  <svg class="hero-now-playing-icon" viewBox="0 0 24 24" fill="currentColor">
+                    <rect x="3" y="10" width="3" height="11" rx="1.5"/>
+                    <rect x="8.5" y="4" width="3" height="17" rx="1.5"/>
+                    <rect x="14" y="8" width="3" height="13" rx="1.5"/>
+                    <rect x="19.5" y="13" width="3" height="8" rx="1.5"/>
+                  </svg>
+                  <span id="home-hero-eyebrow" class="hero-eyebrow">NOW PLAYING</span>
+                </div>
+                <div class="hero-header-actions">
+                  <button id="btn-hero-favourite" type="button" class="icon-circle-btn" title="Add to Favourites" aria-label="Add to Favourites">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+                      <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>
+                    </svg>
+                  </button>
+                  <button id="btn-hero-library" type="button" class="btn btn--pill-compact">
+                    Open in Library
+                  </button>
+                  <button id="btn-hero-delete" type="button" class="icon-circle-btn icon-circle-btn--danger" title="Delete track from library and computer" aria-label="Delete track">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+                      <path d="M3 6h18M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2M19 6l-1 14a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1L5 6M10 11v6M14 11v6" stroke-linecap="round" stroke-linejoin="round" />
+                    </svg>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Song Details -->
+              <h1 id="home-hero-title" class="hero-title">—</h1>
+              <p id="home-hero-artist" class="hero-artist">—</p>
+              <div id="home-hero-meta" class="hero-meta-badges"></div>
+
+              <!-- Controls and Waveform -->
+              <div class="hero-controls-wave-row">
+                <div class="hero-controls">
+                  <button id="btn-hero-prev" type="button" class="hero-icon-btn" title="Previous Track (Left Arrow)" aria-label="Previous Track">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                      <path d="M6 5v14M18 6l-8 6 8 6V6z" stroke-linejoin="round"/>
+                    </svg>
+                  </button>
+
+                  <button id="btn-hero-play" type="button" class="hero-play-circle" data-state="paused" title="Play (Space)" aria-label="Play">
+                    <svg class="hero-play-icon" viewBox="0 0 24 24" fill="currentColor">
+                      <path d="M8 5.5v13l10-6.5-10-6.5z"/>
+                    </svg>
+                    <svg class="hero-pause-icon" viewBox="0 0 24 24" fill="currentColor">
+                      <rect x="7" y="5.5" width="3.5" height="13" rx="1"/>
+                      <rect x="13.5" y="5.5" width="3.5" height="13" rx="1"/>
+                    </svg>
+                  </button>
+
+                  <button id="btn-hero-next" type="button" class="hero-icon-btn" title="Next Track (Right Arrow)" aria-label="Next Track">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                      <path d="M18 5v14M6 6l8 6-8 6V6z" stroke-linejoin="round"/>
+                    </svg>
+                  </button>
+
+                  <button id="btn-hero-shuffle" type="button" class="hero-icon-btn" title="Shuffle" aria-label="Toggle shuffle">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+                      <path d="M16 3h5v5M4 20L21 3M21 16v5h-5M15 15l6 6M4 4l5 5" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                  </button>
+
+                  <button id="btn-hero-repeat" type="button" class="hero-icon-btn" title="Repeat: Off" aria-label="Repeat mode: Off">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+                      <path d="M17 2l4 4-4 4" stroke-linecap="round" stroke-linejoin="round"/>
+                      <path d="M3 11V9a4 4 0 0 1 4-4h14" stroke-linecap="round"/>
+                      <path d="M7 22l-4-4 4-4" stroke-linecap="round" stroke-linejoin="round"/>
+                      <path d="M21 13v2a4 4 0 0 1-4 4H3" stroke-linecap="round"/>
+                    </svg>
+                    <span id="hero-repeat-one-badge" class="repeat-one-badge" hidden>1</span>
+                  </button>
+                </div>
+
+                <div id="hero-waveform" class="hero-waveform" aria-hidden="true">
+                  <!-- Generated bars -->
+                </div>
+              </div>
+
+              <!-- Playback timeline -->
+              <div class="hero-timeline-row">
+                <span id="hero-time-current" class="hero-time-label">0:00</span>
+                <div class="hero-progress-wrap">
+                  <input
+                    id="hero-seek-slider"
+                    class="aurelis-slider aurelis-slider--hero"
+                    type="range"
+                    min="0"
+                    max="1"
+                    value="0"
+                    step="1"
+                    aria-label="Seek track position"
+                  />
+                </div>
+                <span id="hero-time-duration" class="hero-time-label">0:00</span>
+              </div>
+            </div>
+          </section>
+
+          <!-- Minimal Cinematic Onboarding Hero when library is empty -->
+          <section id="home-hero-onboarding" class="home-hero home-hero--onboarding" hidden>
+            <div class="hero-info">
+              <span class="hero-eyebrow">AURELIS · LOCAL SOUNDSTAGE</span>
+              <h1 class="hero-title">Your music, uninterrupted.</h1>
+              <p class="hero-artist">
+                A private, local-first listening room crafted around your personal collection.
+                Original files remain untouched on your computer.
+              </p>
+              <div class="hero-actions">
+                <button id="btn-home-add-music" type="button" class="btn btn--primary">
+                  Add Music
+                </button>
+                <button id="btn-home-go-library" type="button" class="btn">
+                  Explore Library
+                </button>
+              </div>
+            </div>
+          </section>
+
+          <!-- 2. Made for You (Horizontal carousel of 6 discovery cards) -->
+          <section class="home-section">
+            <div class="section-header">
+              <div class="section-header-left">
+                <svg class="section-header-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+                  <path d="M16 3h5v5M4 20L21 3M21 16v5h-5M15 15l6 6M4 4l5 5" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+                <h2 class="section-title">Made for You</h2>
+                <span class="section-tagline">Random picks from your entire library</span>
+              </div>
+              <button id="btn-refresh-discovery" type="button" class="btn-refresh-pill">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" class="refresh-icon">
+                  <path d="M23 4v6h-6M1 20v-6h6" stroke-linecap="round" stroke-linejoin="round"/>
+                  <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+                <span>Refresh</span>
+              </button>
+            </div>
+            <div id="home-made-for-you" class="card-row card-row--carousel"></div>
+          </section>
+
+          <!-- 3. Split Grid: Recently Added (Left) & Recently Played (Right) -->
+          <div class="home-split-row">
+            <!-- Recently Added -->
+            <section class="home-section split-col">
+              <div class="section-header">
+                <div class="section-header-left">
+                  <svg class="section-header-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+                    <circle cx="12" cy="12" r="9"/>
+                    <path d="M12 8v8M8 12h8"/>
+                  </svg>
+                  <h2 class="section-title">Recently Added</h2>
+                  <span class="section-tagline">New additions to your library</span>
+                </div>
+                <button id="btn-home-view-added" type="button" class="section-link-btn">
+                  View all &gt;
+                </button>
+              </div>
+              <div id="home-recently-added" class="card-row card-row--split"></div>
+            </section>
+
+            <!-- Recently Played -->
+            <section class="home-section split-col">
+              <div class="section-header">
+                <div class="section-header-left">
+                  <svg class="section-header-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+                    <circle cx="12" cy="12" r="9"/>
+                    <path d="M12 7v5l3 2"/>
+                  </svg>
+                  <h2 class="section-title">Recently Played</h2>
+                  <span class="section-tagline">Your listening history</span>
+                </div>
+                <button id="btn-home-view-recent" type="button" class="section-link-btn">
+                  View all &gt;
+                </button>
+              </div>
+              <div id="home-recent-row" class="card-row card-row--split"></div>
+            </section>
+          </div>
+
+          <!-- 4. Lower Split Grid: My Playlists (Left) & Popular Tracks (Right) -->
+          <div class="home-split-row home-split-row--lower">
+            <!-- Left Column: My Playlists (Independently Scrollable) -->
+            <section id="home-my-playlists-section" class="home-section split-col split-col--playlists">
+              <div class="section-header">
+                <div class="section-header-left">
+                  <svg class="section-header-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+                    <path d="M4 6h12M4 11h12M4 16h8m7-5v7a2 2 0 1 1-2-2h2" stroke-linecap="round" stroke-linejoin="round" />
+                  </svg>
+                  <h2 class="section-title">My Playlists</h2>
+                  <span class="section-tagline">Your custom collections</span>
+                </div>
+                <button id="btn-home-view-playlists" type="button" class="section-link-btn">
+                  View all &gt;
+                </button>
+              </div>
+              <div id="home-my-playlists-scroll" class="home-col-scroll">
+                <div id="home-my-playlists-state" class="home-playlist-state" hidden></div>
+                <div id="home-my-playlists-grid" class="home-playlist-grid home-playlist-grid--split" hidden></div>
+              </div>
+            </section>
+
+            <!-- Right Column: Popular Tracks (Independently Scrollable) -->
+            <section class="home-section split-col split-col--popular">
+              <div class="section-header">
+                <div class="section-header-left">
+                  <svg class="section-header-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+                    <path d="M18 20V10M12 20V4M6 20v-6" stroke-linecap="round"/>
+                  </svg>
+                  <h2 class="section-title">Popular Tracks</h2>
+                  <span class="section-tagline">Your most-played tracks</span>
+                </div>
+                <button id="btn-home-view-popular" type="button" class="section-link-btn">
+                  View all &gt;
+                </button>
+              </div>
+              <div id="home-popular-scroll" class="home-col-scroll">
+                <ul id="home-popular-list" class="popular-list"></ul>
+              </div>
+            </section>
+          </div>
+        </section>
+
+        <!-- ================================================================
+             PAGE 2: YOUR LIBRARY (Separate page for collection & imports)
+             ================================================================ -->
+        <section id="view-library" class="view-section" hidden>
+          <header class="library-header">
+            <div class="library-heading-group">
+              <h1 class="page-title">Your Library</h1>
+              <span id="track-count" class="track-count">0 tracks</span>
+            </div>
+
+            <div class="library-actions">
+              <input
+                id="library-filter-input"
+                class="filter-input"
+                type="search"
+                placeholder="Filter library..."
+                aria-label="Filter library tracks"
+              />
+              <select id="library-sort-select" class="import-select" aria-label="Sort tracks">
+                <option value="title">Sort: Title</option>
+                <option value="artist">Sort: Artist</option>
+                <option value="album">Sort: Album</option>
+                <option value="recent">Sort: Recently Added</option>
+              </select>
+              <button id="btn-library-random-play" type="button" class="btn btn--icon-text" title="Play a random track from your library" disabled>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+                  <path d="M16 3h5v5M4 20L21 3M21 16v5h-5M15 15l6 6M4 4l5 5" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+                <span>Random Play</span>
+              </button>
+              <button id="btn-library-delete-mode" type="button" class="icon-circle-btn icon-circle-btn--library-delete" title="Delete tracks" aria-label="Enter track deletion mode" aria-pressed="false" disabled>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+                  <path d="M3 6h18M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2M19 6l-1 14a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1L5 6M10 11v6M14 11v6" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+              </button>
+              <button id="btn-toggle-folders" type="button" class="btn">
+                Folders (<span id="folder-count">0</span>)
+              </button>
+              <button id="btn-rescan" type="button" class="btn" disabled>
+                Rescan
+              </button>
+              <button id="btn-add-music" type="button" class="btn btn--primary">
+                Add Music
+              </button>
+            </div>
+          </header>
+
+          <section id="folders-panel" class="folders-panel" hidden>
+            <div class="folders-panel-header">
+              <h2 class="section-subtitle">Monitored Music Folders</h2>
+              <span class="folders-note">Removing a folder removes it from AURELIS only; source files remain untouched.</span>
+            </div>
+            <ul id="folders-list" class="folders-list"></ul>
+          </section>
+
+          <div id="scan-banner" class="scan-banner" role="status" hidden>
+            <div class="scan-banner-text">
+              <strong id="scan-status-title">Scanning music folders...</strong>
+              <span id="scan-status-detail" class="scan-detail"></span>
+            </div>
+            <button id="btn-cancel-scan" type="button" class="btn btn--compact">Cancel</button>
+          </div>
+
+          <div id="library-feedback" class="feedback-banner" role="alert" hidden></div>
+
+          <div id="library-selection-bar" class="selection-bar" role="region" aria-label="Track deletion selection controls" hidden>
+            <div class="selection-bar-info">
+              <span id="selection-mode-label" class="selection-mode-badge">Select tracks to delete</span>
+              <span id="selection-count" class="selection-count">0 tracks selected</span>
+              <span class="selection-hint">Click to select · Ctrl+Click to toggle · Shift+Click for range</span>
+            </div>
+            <div class="selection-bar-actions">
+              <button id="btn-selection-all" type="button" class="btn btn--compact">Select All</button>
+              <button id="btn-selection-clear" type="button" class="btn btn--compact" disabled>Clear Selection</button>
+              <button id="btn-selection-delete" type="button" class="btn btn--danger" hidden>Confirm Delete</button>
+            </div>
+          </div>
+
+          <div id="library-loading" class="library-empty" hidden>
+            <p>Loading your local music library...</p>
+          </div>
+
+          <div id="library-empty" class="library-empty" hidden>
+            <h2 class="empty-title">Your library is empty</h2>
+            <p class="empty-copy">
+              Add individual audio files or a local music folder (MP3, FLAC, WAV, M4A, AAC, OGG)
+              to build your AURELIS library. Original files are never modified or uploaded.
+            </p>
+            <button id="btn-empty-add-music" type="button" class="btn btn--primary">
+              Add Music
+            </button>
+          </div>
+
+          <div id="library-table-wrap" class="library-table-wrap" hidden>
+            <div class="track-list-header" aria-hidden="true">
+              <span></span>
+              <span>Title</span>
+              <span>Artist</span>
+              <span>Album</span>
+              <span class="col-duration">Duration</span>
+              <span></span>
+            </div>
+            <ul id="track-list" class="track-list" role="list" aria-label="Tracks"></ul>
+          </div>
+        </section>
+
+        <!-- ================================================================
+             PAGE 3: PLAYLISTS OVERVIEW
+             ================================================================ -->
+        <section id="view-playlists" class="view-section" hidden>
+          <header class="library-header">
+            <div class="library-heading-group">
+              <h1 class="page-title">Playlists</h1>
+              <span id="playlists-count" class="track-count">0 playlists</span>
+            </div>
+
+            <div class="library-actions">
+              <button id="btn-create-playlist" type="button" class="btn btn--primary">
+                + Create Playlist
+              </button>
+            </div>
+          </header>
+
+          <div id="playlists-feedback" class="feedback-banner" role="alert" hidden>
+            <span id="playlists-feedback-text"></span>
+            <button id="btn-playlists-retry" type="button" class="btn btn--compact" hidden>Retry</button>
+          </div>
+
+          <div id="playlists-loading" class="library-empty" hidden>
+            <p>Loading your playlists...</p>
+          </div>
+
+          <!-- Section A: My Playlists -->
+          <section id="playlists-my-section" class="home-section playlist-overview-section">
+            <div class="section-header">
+              <div class="section-header-left">
+                <svg class="section-header-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+                  <path d="M4 6h12M4 11h12M4 16h8m7-5v7a2 2 0 1 1-2-2h2" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+                <h2 class="section-title">My Playlists</h2>
+                <span class="section-tagline">Custom collections · Drag cards to reorder</span>
+              </div>
+              <span id="playlists-my-count" class="track-count">0 custom</span>
+            </div>
+
+            <div id="playlists-empty" class="library-empty playlist-empty-card" hidden>
+              <div class="playlist-empty-emblem" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                  <path d="M4 6h12M4 11h12M4 16h8m7-5v7a2 2 0 1 1-2-2h2" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+              </div>
+              <h3 class="empty-title">No playlists yet</h3>
+              <p class="empty-copy">
+                Create a custom playlist to curate your local collection. Each track belongs to at most
+                one custom playlist so your library stays organized.
+              </p>
+              <button id="btn-empty-create-playlist" type="button" class="btn btn--primary">
+                Create Playlist
+              </button>
+            </div>
+
+            <div id="playlists-custom-grid" class="playlists-grid" hidden></div>
+          </section>
+
+          <!-- Section B: Smart Playlists (Only Most Played) -->
+          <section id="playlists-smart-section" class="home-section playlist-overview-section">
+            <div class="section-header">
+              <div class="section-header-left">
+                <svg class="section-header-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+                  <path d="M18 20V10M12 20V4M6 20v-6" stroke-linecap="round" />
+                </svg>
+                <h2 class="section-title">Smart Playlists</h2>
+                <span class="section-tagline">Dynamic collection generated from your local plays</span>
+              </div>
+            </div>
+
+            <div id="playlists-smart-grid" class="playlists-grid playlists-grid--smart"></div>
+          </section>
+        </section>
+
+        <!-- ================================================================
+             PAGE 4: RECENTLY PLAYED (Separate view backed by SQLite history)
+             ================================================================ -->
+        <section id="view-recent" class="view-section" hidden>
+          <header class="library-header">
+            <h1 class="page-title">Recently Played</h1>
+          </header>
+          <div id="recent-empty" class="library-empty" hidden>
+            <h2 class="empty-title">No listening history yet</h2>
+            <p class="empty-copy">
+              Play tracks from Home or Your Library to record local listening history.
+            </p>
+          </div>
+          <ul id="recent-page-list" class="popular-list"></ul>
+        </section>
+
+        <!-- ================================================================
+             PAGE 5: SMART COLLECTION VIEW (Recently Added / Most Played)
+             ================================================================ -->
+        <section id="view-collection" class="view-section" hidden>
+          <div class="collection-nav-row">
+            <button id="btn-collection-back" type="button" class="btn btn--compact">
+              ← Back to Home
+            </button>
+          </div>
+          <header class="collection-header">
+            <div id="collection-collage" class="collection-collage" aria-hidden="true"></div>
+            <div class="collection-info">
+              <span class="hero-eyebrow">SMART COLLECTION</span>
+              <h1 id="collection-title" class="page-title">Collection</h1>
+              <p id="collection-desc" class="hero-artist"></p>
+              <div class="hero-actions">
+                <button id="btn-play-collection" type="button" class="btn btn--primary">
+                  Play Collection
+                </button>
+                <span id="collection-count" class="track-count">0 tracks</span>
+              </div>
+            </div>
+          </header>
+          <ul id="collection-track-list" class="popular-list"></ul>
+        </section>
+
+        <!-- ================================================================
+             PAGE 6: CINEMATIC PLAYLIST DETAIL VIEW (Milestone 4, Phase 4.3)
+             ================================================================ -->
+        <section id="view-playlist-detail" class="view-section playlist-detail-view" hidden>
+          <!-- Full-screen immersive artwork backdrop -->
+          <div id="playlist-detail-backdrop" class="playlist-detail-backdrop" aria-hidden="true">
+            <div id="playlist-detail-bg-media" class="playlist-detail-bg-media"></div>
+            <div class="playlist-detail-bg-scrim"></div>
+          </div>
+
+          <div class="playlist-detail-stage">
+            <!-- Left: Oversized vinyl partially cropped by left edge -->
+            <div class="playlist-detail-vinyl-stage" aria-hidden="true">
+              <div id="playlist-detail-vinyl" class="playlist-detail-vinyl">
+                <div class="playlist-detail-vinyl-sheen"></div>
+                <div id="playlist-detail-vinyl-label" class="playlist-detail-vinyl-label">
+                  <div id="playlist-detail-vinyl-fallback" class="playlist-detail-vinyl-fallback">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4">
+                      <path d="M9 18V5l12-2v13M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0zm12-2a3 3 0 1 1-6 0 3 3 0 0 1 6 0z" stroke-linecap="round" stroke-linejoin="round" />
+                    </svg>
+                  </div>
+                </div>
+                <span class="playlist-detail-spindle"></span>
+              </div>
+            </div>
+
+            <!-- Right: Playlist Header + Independently Scrollable Track List -->
+            <div class="playlist-detail-right">
+              <header class="playlist-detail-header">
+                <div class="playlist-detail-top-row">
+                  <button id="btn-playlist-detail-back" type="button" class="btn btn--compact">
+                    ← Back to Playlists
+                  </button>
+                  <span id="playlist-detail-type" class="hero-eyebrow">CUSTOM PLAYLIST</span>
+                  <span id="playlist-detail-readonly-pill" class="playlist-detail-badge" hidden>Read-only</span>
+                </div>
+
+                <h1 id="playlist-detail-title" class="playlist-detail-title">Playlist</h1>
+
+                <div class="playlist-detail-meta-row">
+                  <span id="playlist-detail-count" class="playlist-detail-meta-item">0 tracks</span>
+                  <span class="playlist-detail-meta-dot" aria-hidden="true">·</span>
+                  <span id="playlist-detail-duration" class="playlist-detail-meta-item">0:00</span>
+                  <span id="playlist-detail-desc" class="playlist-detail-desc" hidden></span>
+                </div>
+
+                <div class="playlist-detail-actions">
+                  <button id="btn-playlist-detail-play" type="button" class="btn btn--primary playlist-detail-play-btn" disabled>
+                    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                      <path d="M8 5.5v13l10-6.5-10-6.5z" />
+                    </svg>
+                    <span>Play</span>
+                  </button>
+                  <button id="btn-playlist-detail-shuffle" type="button" class="btn playlist-detail-shuffle-btn" disabled>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+                      <path d="M16 3h5v5M4 20L21 3M21 16v5h-5M15 15l6 6M4 4l5 5" stroke-linecap="round" stroke-linejoin="round" />
+                    </svg>
+                    <span>Shuffle</span>
+                  </button>
+                  <button id="btn-playlist-detail-add-songs" type="button" class="btn playlist-detail-add-btn" hidden>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                      <path d="M12 5v14M5 12h14" stroke-linecap="round" stroke-linejoin="round" />
+                    </svg>
+                    <span>Add Songs</span>
+                  </button>
+                </div>
+              </header>
+
+              <div id="playlist-detail-feedback" class="feedback-banner" role="alert" hidden>
+                <span id="playlist-detail-feedback-text"></span>
+                <button id="btn-playlist-detail-retry" type="button" class="btn btn--compact" hidden>Retry</button>
+              </div>
+
+              <div id="playlist-detail-loading" class="library-empty playlist-detail-state-card" hidden>
+                <p>Loading playlist tracks...</p>
+              </div>
+
+              <div id="playlist-detail-empty" class="library-empty playlist-detail-state-card" hidden>
+                <h2 id="playlist-detail-empty-title" class="empty-title">No tracks yet</h2>
+                <p id="playlist-detail-empty-copy" class="empty-copy">
+                  Tracks added to this playlist will appear here.
+                </p>
+              </div>
+
+              <div id="playlist-detail-tracks-shell" class="playlist-detail-tracks-shell" hidden>
+                <ul id="playlist-detail-track-list" class="playlist-detail-track-list" aria-label="Playlist tracks"></ul>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================================================================
+             PAGE 7: FAVORITES VIEW (Milestone 5)
+             ================================================================ -->
+        <section id="view-favorites" class="view-section" hidden>
+          <header class="library-header">
+            <div class="library-heading-group">
+              <h1 class="page-title">Favorites</h1>
+              <span id="favorites-count" class="track-count">0 tracks</span>
+            </div>
+            <div class="library-actions">
+              <select id="favorites-sort-select" class="import-select" aria-label="Sort favorites">
+                <option value="added">Sort: Recently Added</option>
+                <option value="title">Sort: Title</option>
+                <option value="artist">Sort: Artist</option>
+                <option value="duration">Sort: Duration</option>
+              </select>
+              <button id="btn-favorites-shuffle" type="button" class="btn btn--icon-text" disabled>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+                  <path d="M16 3h5v5M4 20L21 3M21 16v5h-5M15 15l6 6M4 4l5 5" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+                <span>Shuffle</span>
+              </button>
+              <button id="btn-favorites-play-all" type="button" class="btn btn--primary" disabled>
+                Play All
+              </button>
+            </div>
+          </header>
+
+          <div id="favorites-empty" class="library-empty" hidden>
+            <h2 class="empty-title">No favorite songs yet</h2>
+            <p class="empty-copy">
+              Click the heart icon on any track in Home, Your Library, Playlists, or the playback bar to collect your favorites here.
+            </p>
+            <button id="btn-favorites-go-library" type="button" class="btn">
+              Browse Library
+            </button>
+          </div>
+
+          <ul id="favorites-track-list" class="popular-list" aria-label="Favorite tracks"></ul>
+        </section>
+
+        <!-- ================================================================
+             PAGE 8: ARTISTS BROWSING VIEW (Milestone 5)
+             ================================================================ -->
+        <section id="view-artists" class="view-section" hidden>
+          <header class="library-header">
+            <div class="library-heading-group">
+              <h1 class="page-title">Artists</h1>
+              <span id="artists-count" class="track-count">0 artists</span>
+            </div>
+          </header>
+
+          <div id="artists-empty" class="library-empty" hidden>
+            <h2 class="empty-title">No artists found</h2>
+            <p class="empty-copy">
+              Add local audio files to browse artists grouped cleanly from your track metadata.
+            </p>
+          </div>
+
+          <div id="artists-grid" class="media-entity-grid"></div>
+        </section>
+
+        <!-- ================================================================
+             PAGE 9: ARTIST DETAIL VIEW (Milestone 5)
+             ================================================================ -->
+        <section id="view-artist-detail" class="view-section" hidden>
+          <header class="entity-detail-header">
+            <button id="btn-artist-detail-back" type="button" class="btn btn--compact">
+              ← Back to Artists
+            </button>
+            <div class="entity-detail-hero">
+              <div id="artist-detail-art" class="entity-detail-art entity-detail-art--round">♪</div>
+              <div class="entity-detail-meta">
+                <span class="hero-eyebrow">ARTIST</span>
+                <h1 id="artist-detail-name" class="page-title">Artist</h1>
+                <p id="artist-detail-stats" class="hero-artist">0 albums · 0 tracks</p>
+                <div class="hero-actions">
+                  <button id="btn-artist-play-all" type="button" class="btn btn--primary" disabled>
+                    Play All
+                  </button>
+                  <button id="btn-artist-shuffle" type="button" class="btn" disabled>
+                    Shuffle
+                  </button>
+                </div>
+              </div>
+            </div>
+          </header>
+
+          <section id="artist-detail-albums-section" class="entity-sub-section" hidden>
+            <div class="section-header">
+              <div class="section-header-left">
+                <h2 class="section-title">Albums</h2>
+              </div>
+            </div>
+            <div id="artist-detail-albums-grid" class="media-entity-grid media-entity-grid--compact"></div>
+          </section>
+
+          <section class="entity-sub-section">
+            <div class="section-header">
+              <div class="section-header-left">
+                <h2 class="section-title">Tracks</h2>
+              </div>
+            </div>
+            <ul id="artist-detail-tracks" class="popular-list" aria-label="Artist tracks"></ul>
+          </section>
+        </section>
+
+        <!-- ================================================================
+             PAGE 10: ALBUMS BROWSING VIEW (Milestone 5)
+             ================================================================ -->
+        <section id="view-albums" class="view-section" hidden>
+          <header class="library-header">
+            <div class="library-heading-group">
+              <h1 class="page-title">Albums</h1>
+              <span id="albums-count" class="track-count">0 albums</span>
+            </div>
+          </header>
+
+          <div id="albums-empty" class="library-empty" hidden>
+            <h2 class="empty-title">No albums found</h2>
+            <p class="empty-copy">
+              Add local music to browse albums with cover art, release years, and ordered track listings.
+            </p>
+          </div>
+
+          <div id="albums-grid" class="media-entity-grid"></div>
+        </section>
+
+        <!-- ================================================================
+             PAGE 11: ALBUM DETAIL VIEW (Milestone 5)
+             ================================================================ -->
+        <section id="view-album-detail" class="view-section" hidden>
+          <header class="entity-detail-header">
+            <button id="btn-album-detail-back" type="button" class="btn btn--compact">
+              ← Back to Albums
+            </button>
+            <div class="entity-detail-hero">
+              <div id="album-detail-art" class="entity-detail-art">♪</div>
+              <div class="entity-detail-meta">
+                <span class="hero-eyebrow">ALBUM</span>
+                <h1 id="album-detail-title" class="page-title">Album</h1>
+                <div class="entity-detail-subrow">
+                  <button id="btn-album-detail-artist" type="button" class="entity-link-btn">Artist</button>
+                  <span id="album-detail-year" class="playlist-detail-badge" hidden></span>
+                </div>
+                <p id="album-detail-stats" class="hero-artist">0 tracks · 0:00</p>
+                <div class="hero-actions">
+                  <button id="btn-album-play" type="button" class="btn btn--primary" disabled>
+                    Play Album
+                  </button>
+                  <button id="btn-album-shuffle" type="button" class="btn" disabled>
+                    Shuffle
+                  </button>
+                </div>
+              </div>
+            </div>
+          </header>
+
+          <ul id="album-detail-tracks" class="popular-list" aria-label="Album tracks"></ul>
+        </section>
+
+        <!-- ================================================================
+             PAGE 12: SETTINGS & AURELIS AIR USER GUIDE
+             ================================================================ -->
+        <section id="view-settings" class="view-section" hidden>
+          <header class="library-header">
+            <div class="library-heading-group">
+              <h1 class="page-title">Settings</h1>
+              <span class="track-count">Preferences &amp; AURELIS AIR</span>
+            </div>
+          </header>
+
+          <div class="settings-stack">
+            <!-- Preserved Core Preferences Card -->
+            <section id="settings-general-card" class="settings-card" aria-labelledby="settings-general-title">
+              <div class="settings-card-header">
+                <div>
+                  <h2 id="settings-general-title" class="settings-card-title">General &amp; Playback Preferences</h2>
+                  <p class="settings-card-subtitle">Existing local playback and interface behavior stored in SQLite.</p>
+                </div>
+              </div>
+
+              <div class="settings-control-list">
+                <label class="settings-toggle-row">
+                  <span>
+                    <strong>Reduced Motion</strong>
+                    <small class="settings-row-hint">Disables ambient particle, vinyl, and gesture guide animations.</small>
+                  </span>
+                  <input id="settings-reduced-motion-toggle" type="checkbox" />
+                </label>
+
+                <label class="settings-toggle-row">
+                  <span>
+                    <strong>Scan Registered Folders on Startup</strong>
+                    <small class="settings-row-hint">Checks local music folders when AURELIS launches.</small>
+                  </span>
+                  <input id="settings-scan-startup-toggle" type="checkbox" />
+                </label>
+              </div>
+            </section>
+
+            <!-- Global Keyboard Controls & Hardware Media Keys Card -->
+            <section id="settings-shortcuts-card" class="settings-card" aria-labelledby="settings-shortcuts-title">
+              <div class="settings-card-header">
+                <div>
+                  <h2 id="settings-shortcuts-title" class="settings-card-title">Global Keyboard Controls</h2>
+                  <p class="settings-card-subtitle">Control playback across Windows even when AURELIS is minimized or running in the background.</p>
+                </div>
+              </div>
+
+              <div class="settings-control-list">
+                <label class="settings-toggle-row">
+                  <span>
+                    <strong>Enable Global Controls &amp; Hardware Media Keys</strong>
+                    <small class="settings-row-hint">Intercepts global shortcuts and keyboard hardware media keys (Play/Pause, Next, Prev, Volume).</small>
+                  </span>
+                  <input id="settings-global-shortcuts-toggle" type="checkbox" checked />
+                </label>
+
+                <div class="air-tuning-grid" style="margin-top:4px;">
+                  <div class="air-field-group">
+                    <span class="air-sub-label">Play / Pause</span>
+                    <div style="display:flex;align-items:center;gap:8px;">
+                      <kbd id="shortcut-display-play" class="settings-kbd" style="padding:4px 10px;font-size:0.8rem;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.14);border-radius:6px;color:var(--text-primary);">MediaPlayPause</kbd>
+                      <button id="btn-change-shortcut-play" type="button" class="btn btn--compact" data-action="playPause">Change</button>
+                    </div>
+                  </div>
+
+                  <div class="air-field-group">
+                    <span class="air-sub-label">Next Track</span>
+                    <div style="display:flex;align-items:center;gap:8px;">
+                      <kbd id="shortcut-display-next" class="settings-kbd" style="padding:4px 10px;font-size:0.8rem;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.14);border-radius:6px;color:var(--text-primary);">MediaNextTrack</kbd>
+                      <button id="btn-change-shortcut-next" type="button" class="btn btn--compact" data-action="nextTrack">Change</button>
+                    </div>
+                  </div>
+
+                  <div class="air-field-group">
+                    <span class="air-sub-label">Previous Track</span>
+                    <div style="display:flex;align-items:center;gap:8px;">
+                      <kbd id="shortcut-display-prev" class="settings-kbd" style="padding:4px 10px;font-size:0.8rem;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.14);border-radius:6px;color:var(--text-primary);">MediaPrevTrack</kbd>
+                      <button id="btn-change-shortcut-prev" type="button" class="btn btn--compact" data-action="prevTrack">Change</button>
+                    </div>
+                  </div>
+
+                  <div class="air-field-group">
+                    <span class="air-sub-label">Volume Up (+5%)</span>
+                    <div style="display:flex;align-items:center;gap:8px;">
+                      <kbd id="shortcut-display-volup" class="settings-kbd" style="padding:4px 10px;font-size:0.8rem;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.14);border-radius:6px;color:var(--text-primary);">VolumeUp</kbd>
+                      <button id="btn-change-shortcut-volup" type="button" class="btn btn--compact" data-action="volumeUp">Change</button>
+                    </div>
+                  </div>
+
+                  <div class="air-field-group">
+                    <span class="air-sub-label">Volume Down (-5%)</span>
+                    <div style="display:flex;align-items:center;gap:8px;">
+                      <kbd id="shortcut-display-voldown" class="settings-kbd" style="padding:4px 10px;font-size:0.8rem;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.14);border-radius:6px;color:var(--text-primary);">VolumeDown</kbd>
+                      <button id="btn-change-shortcut-voldown" type="button" class="btn btn--compact" data-action="volumeDown">Change</button>
+                    </div>
+                  </div>
+
+                  <div class="air-field-group">
+                    <span class="air-sub-label">Mute / Unmute</span>
+                    <div style="display:flex;align-items:center;gap:8px;">
+                      <kbd id="shortcut-display-mute" class="settings-kbd" style="padding:4px 10px;font-size:0.8rem;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.14);border-radius:6px;color:var(--text-primary);">VolumeMute</kbd>
+                      <button id="btn-change-shortcut-mute" type="button" class="btn btn--compact" data-action="mute">Change</button>
+                    </div>
+                  </div>
+                </div>
+
+                <div style="display:flex;align-items:center;justify-content:space-between;margin-top:8px;">
+                  <span id="shortcuts-conflict-warning" style="font-size:0.75rem;color:#f87171;" hidden></span>
+                  <button id="btn-reset-global-shortcuts" type="button" class="btn btn--compact">Reset Default Shortcuts</button>
+                </div>
+              </div>
+            </section>
+
+            <!-- Application & Identity Settings Card -->
+            <section id="settings-application-card" class="settings-card" aria-labelledby="settings-application-title">
+              <div class="settings-card-header">
+                <div>
+                  <h2 id="settings-application-title" class="settings-card-title">Application &amp; Identity</h2>
+                  <p class="settings-card-subtitle">Manage your local profile identity, application metadata, and system uninstallation.</p>
+                </div>
+              </div>
+
+              <div class="settings-control-list">
+                <div class="settings-toggle-row" style="cursor:default;">
+                  <div style="flex:1;display:flex;flex-direction:column;gap:4px;">
+                    <strong>Listener Display Name</strong>
+                    <small class="settings-row-hint">Your local identity stored in SQLite. Used across personal playback sessions and playlists.</small>
+                    <div style="display:flex;align-items:center;gap:10px;margin-top:6px;max-width:380px;">
+                      <input id="settings-display-name-input" type="text" class="playlist-text-input" placeholder="Your name (e.g. Kirithik)" maxlength="64" />
+                      <button id="btn-save-display-name" type="button" class="btn btn--compact">Save</button>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="settings-toggle-row" style="cursor:default;">
+                  <div style="display:flex;flex-direction:column;gap:4px;">
+                    <strong>Installed Version &amp; Platform</strong>
+                    <small class="settings-row-hint" id="app-metadata-info">AURELIS v0.1.0 · Milestone 7 — Desktop Application &amp; Global Controls</small>
+                  </div>
+                  <span class="dock-status-pill dock-status-pill--live">Verified</span>
+                </div>
+
+                <div class="settings-toggle-row" style="cursor:default;border-color:rgba(185,62,54,0.35);background:rgba(185,62,54,0.06);">
+                  <div style="display:flex;flex-direction:column;gap:4px;">
+                    <strong style="color:#ffb4ae;">Uninstall AURELIS</strong>
+                    <small class="settings-row-hint">Remove AURELIS from this computer. Your original music files are never altered or deleted.</small>
+                  </div>
+                  <button id="btn-uninstall-aurelis" type="button" class="btn btn--danger btn--compact">Uninstall AURELIS</button>
+                </div>
+              </div>
+            </section>
+
+            <!-- AURELIS AIR Settings: Single Expandable Accordion Card -->
+            <section id="settings-air-card" class="settings-card settings-card--air" aria-labelledby="settings-air-title">
+              <div class="settings-card-header air-accordion-header" id="air-card-toggle" role="button" tabindex="0" aria-expanded="false" aria-controls="air-card-body">
+                <div class="air-header-left">
+                  <div class="settings-title-row">
+                    <button type="button" id="btn-air-accordion-chevron" class="air-accordion-chevron" aria-hidden="true">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M6 9l6 6 6-6" stroke-linecap="round" stroke-linejoin="round" />
+                      </svg>
+                    </button>
+                    <h2 id="settings-air-title" class="settings-card-title">AURELIS AIR</h2>
+                    <span id="air-engine-status-badge" class="dock-status-pill">Disabled</span>
+                  </div>
+                  <p class="settings-card-subtitle">
+                    Touchless volume control via local webcam or wireless phone camera. Push-to-detect shortcut: Left Ctrl.
+                  </p>
+                </div>
+
+                <div class="air-header-right" onclick="event.stopPropagation();">
+                  <label class="settings-switch-wrap" for="air-enable-toggle">
+                    <span id="air-enable-label" class="settings-switch-label">Disabled</span>
+                    <input id="air-enable-toggle" type="checkbox" />
+                  </label>
+                </div>
+              </div>
+
+              <!-- Collapsible Content Body -->
+              <div id="air-card-body" class="air-card-collapsible-body" hidden>
+                <div id="air-camera-notice" class="air-notice-banner" role="status">
+                  Camera permission is never requested until you explicitly enable AURELIS AIR or start camera setup.
+                </div>
+
+                <!-- Camera Mode Selection -->
+                <div class="air-mode-bar" role="group" aria-label="AURELIS AIR camera mode">
+                  <span class="air-sub-label">Camera Mode</span>
+                  <div class="air-mode-tabs">
+                    <button id="air-mode-webcam" type="button" class="air-mode-tab is-active" data-air-mode="webcam" aria-pressed="true">
+                      Webcam Mode
+                    </button>
+                    <button id="air-mode-phone" type="button" class="air-mode-tab" data-air-mode="phone" aria-pressed="false">
+                      Phone Mode (Wi-Fi HTTPS)
+                    </button>
+                  </div>
+                </div>
+
+                <!-- Live Webcam Runtime & Status Controls -->
+                <div id="air-webcam-controls" class="air-runtime-panel">
+                  <!-- Offscreen video/canvas for MediaPipe hand tracking (not display:none so video frames decode) -->
+                  <div class="air-offscreen-video" aria-hidden="true">
+                    <video id="air-webcam-video" playsinline muted></video>
+                    <canvas id="air-webcam-canvas" width="320" height="240"></canvas>
+                  </div>
+
+                  <div class="air-runtime-toolbar">
+                    <label class="air-field-group">
+                      <span class="air-sub-label">Webcam Device</span>
+                      <select id="air-webcam-device-select" class="import-select" aria-label="Select webcam device">
+                        <option value="">System Default Camera</option>
+                      </select>
+                    </label>
+                    <button id="btn-air-calibrate" type="button" class="btn btn--compact">Calibrate Neutral Pose</button>
+                  </div>
+
+                  <!-- Compact Status Information -->
+                  <div class="air-telemetry-box air-telemetry-box--compact">
+                    <div class="air-telemetry-row"><span>Camera Status</span><strong id="air-tel-camera">Idle</strong></div>
+                    <div class="air-telemetry-row"><span>Selected Device</span><strong id="air-tel-device">System Default Camera</strong></div>
+                    <div class="air-telemetry-row"><span>Hand Detection</span><strong id="air-tel-hand">Standby</strong></div>
+                    <div class="air-telemetry-row"><span>AIR Activation Shortcut</span><strong id="air-tel-shortcut">Left Ctrl (Hold to Detect)</strong></div>
+                    <div class="air-telemetry-row"><span>Calibration</span><strong id="air-calibration-status">Default</strong></div>
+                  </div>
+                </div>
+
+                <!-- Live Wireless Phone Pairing Controls -->
+                <div id="air-phone-controls" class="air-runtime-panel" hidden>
+                  <div class="air-runtime-toolbar">
+                    <button id="btn-air-phone-pair" type="button" class="btn btn--primary">Generate Pairing QR</button>
+                    <button id="btn-air-phone-reconnect" type="button" class="btn" hidden>Reconnect Listener</button>
+                    <button id="btn-air-phone-disconnect" type="button" class="btn btn--compact" hidden>Disconnect</button>
+                    <button id="btn-air-phone-forget" type="button" class="btn btn--danger btn--compact" hidden>Forget Device</button>
+                  </div>
+
+                  <div id="air-phone-paired-card" class="air-info-block" hidden>
+                    <h4>Paired Phone Device</h4>
+                    <p id="air-phone-paired-info" style="margin:0;"></p>
+                  </div>
+
+                  <div id="air-qr-wrap" class="air-qr-wrap" hidden>
+                    <div id="air-qr-container" class="air-qr-svg"></div>
+                    <div class="air-qr-details">
+                      <h4 style="margin:0 0 6px;color:var(--text-primary);">Scan with Phone on Same Wi-Fi</h4>
+                      <p id="air-qr-meta" class="settings-card-subtitle"></p>
+                      <p class="settings-row-hint" style="margin-top:6px;">
+                        Pairing URL: <code id="air-pairing-url"></code>
+                      </p>
+                      <p class="settings-row-hint" style="margin-top:4px;">
+                        Certificate setup page (if phone browser asks to trust CA): <code id="air-ca-url"></code>
+                      </p>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Sensitivity Tuning & Push-to-Detect Shortcut -->
+                <div id="air-tuning-bar" class="air-tuning-grid">
+                  <label class="air-field-group">
+                    <span class="air-sub-label">Sensitivity: <strong id="air-sensitivity-value">60%</strong></span>
+                    <input id="air-sensitivity-slider" class="aurelis-slider" type="range" min="0.1" max="1.0" step="0.05" value="0.6" />
+                  </label>
+                  <div class="air-field-group">
+                    <span class="air-sub-label">Push-to-Detect Shortcut</span>
+                    <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                      <kbd id="air-shortcut-display" class="settings-kbd" style="padding:4px 10px;font-size:0.8rem;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.14);border-radius:6px;color:var(--text-primary);letter-spacing:0.04em;">Left Ctrl</kbd>
+                      <button id="btn-air-change-shortcut" type="button" class="btn btn--compact">Change Shortcut</button>
+                      <button id="btn-air-reset-shortcut" type="button" class="btn btn--compact">Reset Default</button>
+                    </div>
+                    <span id="air-shortcut-conflict-warning" style="font-size:0.75rem;color:#f87171;margin-top:2px;" hidden></span>
+                    <span class="settings-row-hint" style="font-size:0.73rem;color:var(--text-secondary);margin-top:2px;">Hold this key to activate hand detection. Release to return to standby.</span>
+                  </div>
+                </div>
+
+                <!-- Simplified Gesture Guide in Single Card -->
+                <div class="air-howto-box">
+                  <div class="air-howto-header">
+                    <div>
+                      <h3 class="air-howto-title">Gesture Controls</h3>
+                      <p class="air-howto-copy">
+                        Pinch thumb &amp; index finger together, then move hand upward to increase volume or downward to decrease volume.
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </section>
+          </div>
+        </section>
+      </main>
+
+      <!-- Persistent full-width bottom playback bar -->
+      <footer class="playback-bar" aria-label="Playback controls">
+        <div class="pb-track">
+          <div id="pb-art" class="pb-art" aria-hidden="true">♪</div>
+          <div class="pb-meta">
+            <div id="pb-title" class="pb-title">No track playing</div>
+            <div id="pb-artist" class="pb-artist">Select a song from Home or Your Library</div>
+          </div>
+          <button id="btn-bottom-favourite" type="button" class="pb-fav-btn" title="Add to Favourites" aria-label="Add to Favourites">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+              <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>
+            </svg>
+          </button>
+        </div>
+
+        <div class="pb-center">
+          <div class="pb-buttons">
+            <button id="btn-shuffle" type="button" class="pb-icon-btn" title="Shuffle: Off" aria-label="Toggle shuffle">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+                <path d="M16 3h5v5M4 20L21 3M21 16v5h-5M15 15l6 6M4 4l5 5" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </button>
+
+            <button id="btn-prev" type="button" class="pb-icon-btn" title="Previous Track (Left Arrow)" disabled aria-label="Previous Track">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+                <path d="M6 5v14M18 6l-8 6 8 6V6z" stroke-linejoin="round" />
+              </svg>
+            </button>
+
+            <button id="btn-primary-playback" type="button" class="pb-play-btn" data-state="paused" title="Play (Space)" disabled aria-label="Play">
+              <svg id="icon-play" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M8 5.5v13l10-6.5-10-6.5z" />
+              </svg>
+              <svg id="icon-pause" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <rect x="7" y="5.5" width="3.5" height="13" rx="1" />
+                <rect x="13.5" y="5.5" width="3.5" height="13" rx="1" />
+              </svg>
+            </button>
+
+            <button id="btn-next" type="button" class="pb-icon-btn" title="Next Track (Right Arrow)" disabled aria-label="Next Track">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+                <path d="M18 5v14M6 6l8 6-8 6V6z" stroke-linejoin="round" />
+              </svg>
+            </button>
+
+            <button id="btn-repeat" type="button" class="pb-icon-btn pb-repeat-btn" title="Repeat: Off" aria-label="Repeat mode: Off">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+                <path d="M17 2l4 4-4 4" stroke-linecap="round" stroke-linejoin="round" />
+                <path d="M3 11V9a4 4 0 0 1 4-4h14" stroke-linecap="round" />
+                <path d="M7 22l-4-4 4-4" stroke-linecap="round" stroke-linejoin="round" />
+                <path d="M21 13v2a4 4 0 0 1-4 4H3" stroke-linecap="round" />
+              </svg>
+              <span id="repeat-one-badge" class="repeat-one-badge" hidden>1</span>
+            </button>
+          </div>
+          <div class="pb-timeline">
+            <span id="time-current" class="time-label">0:00</span>
+            <div id="timeline-wrap" class="timeline-wrap">
+              <div id="seek-tooltip" class="seek-tooltip" hidden>0:00</div>
+              <input
+                id="seek-slider"
+                class="aurelis-slider aurelis-slider--progress"
+                type="range"
+                min="0"
+                max="1"
+                value="0"
+                disabled
+                aria-label="Seek playback position"
+              />
+            </div>
+            <span id="time-duration" class="time-label">--:--</span>
+          </div>
+        </div>
+
+        <div class="pb-volume">
+          <button id="btn-mute" type="button" class="btn btn--compact" aria-pressed="false">
+            Mute
+          </button>
+          <input
+            id="volume-slider"
+            class="aurelis-slider"
+            type="range"
+            min="0"
+            max="100"
+            value="85"
+            aria-label="Master volume"
+          />
+          <span id="volume-value" class="time-label">85%</span>
+        </div>
+      </footer>
+    </div>
+
+    <!-- Add Music Choice Modal -->
+    <div id="add-music-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="add-music-title" hidden>
+      <div class="modal-card modal-card--compact">
+        <header class="modal-header">
+          <div>
+            <h2 id="add-music-title" class="modal-title">Add Music</h2>
+            <p class="modal-subtitle">Choose how to import local audio into AURELIS.</p>
+          </div>
+          <button id="btn-close-add-music" type="button" class="btn btn--compact">Cancel</button>
+        </header>
+        <div class="choice-grid">
+          <button id="btn-choose-files" type="button" class="choice-card">
+            <strong>Select Audio Files</strong>
+            <span>Pick one or multiple files (MP3, FLAC, WAV, M4A, AAC, OGG).</span>
+          </button>
+          <button id="btn-choose-folder" type="button" class="choice-card">
+            <strong>Select Music Folder</strong>
+            <span>Recursively scan a folder and keep it in your monitored folders list.</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Import Review Modal -->
+    <div id="import-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="import-modal-title" hidden>
+      <div class="modal-card">
+        <header class="modal-header">
+          <div>
+            <h2 id="import-modal-title" class="modal-title">Review Music Import</h2>
+            <p id="import-modal-summary" class="modal-subtitle"></p>
+          </div>
+          <button id="btn-close-import" type="button" class="btn btn--compact">Cancel</button>
+        </header>
+
+        <div id="import-candidates-list" class="import-list"></div>
+
+        <footer class="modal-footer">
+          <span class="folders-note">Title edits are saved as AURELIS overrides; source files are never altered.</span>
+          <button id="btn-confirm-import" type="button" class="btn btn--primary">
+            Confirm Import
+          </button>
+        </footer>
+      </div>
+    </div>
+
+    <!-- Permanent Track Deletion Confirmation Modal -->
+    <div id="delete-confirm-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="delete-modal-title" hidden>
+      <div class="modal-card modal-card--compact">
+        <header class="modal-header">
+          <div>
+            <h2 id="delete-modal-title" class="modal-title">Delete Permanently</h2>
+            <p id="delete-modal-subtitle" class="modal-subtitle"></p>
+          </div>
+          <button id="btn-close-delete-modal" type="button" class="btn btn--compact">Cancel</button>
+        </header>
+        <div class="delete-modal-body">
+          <p id="delete-modal-message" class="delete-modal-message"></p>
+          <p class="delete-modal-warning">
+            This will permanently delete the original audio file(s) from your computer, not merely hide them from AURELIS. This action cannot be undone.
+          </p>
+        </div>
+        <footer class="modal-footer">
+          <button id="btn-cancel-delete" type="button" class="btn">Cancel</button>
+          <button id="btn-confirm-delete" type="button" class="btn btn--danger">Delete Permanently</button>
+        </footer>
+      </div>
+    </div>
+
+    <!-- Create / Rename Playlist Modal -->
+    <div id="playlist-name-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="playlist-name-modal-title" hidden>
+      <form id="playlist-name-form" class="modal-card modal-card--compact" novalidate>
+        <header class="modal-header">
+          <div>
+            <h2 id="playlist-name-modal-title" class="modal-title">Create Playlist</h2>
+            <p id="playlist-name-modal-subtitle" class="modal-subtitle">
+              Give your custom playlist a clear, memorable title.
+            </p>
+          </div>
+          <button id="btn-close-playlist-name" type="button" class="btn btn--compact">Cancel</button>
+        </header>
+        <div class="playlist-modal-body">
+          <label for="playlist-name-input" class="playlist-field-label">Playlist Name</label>
+          <input
+            id="playlist-name-input"
+            class="playlist-text-input"
+            type="text"
+            maxlength="120"
+            placeholder="e.g. Late Night Focus"
+            autocomplete="off"
+          />
+          <p id="playlist-name-error" class="playlist-field-error" role="alert" hidden></p>
+        </div>
+        <footer class="modal-footer">
+          <button id="btn-cancel-playlist-name" type="button" class="btn">Cancel</button>
+          <button id="btn-submit-playlist-name" type="submit" class="btn btn--primary">
+            Create Playlist
+          </button>
+        </footer>
+      </form>
+    </div>
+
+    <!-- Delete Playlist Confirmation Modal -->
+    <div id="playlist-delete-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="playlist-delete-modal-title" hidden>
+      <div class="modal-card modal-card--compact">
+        <header class="modal-header">
+          <div>
+            <h2 id="playlist-delete-modal-title" class="modal-title">Delete Playlist</h2>
+            <p id="playlist-delete-modal-subtitle" class="modal-subtitle"></p>
+          </div>
+          <button id="btn-close-playlist-delete" type="button" class="btn btn--compact">Cancel</button>
+        </header>
+        <div class="delete-modal-body">
+          <p id="playlist-delete-modal-message" class="delete-modal-message"></p>
+          <p class="playlist-delete-note">
+            Your audio files and library tracks will remain untouched on your computer. Any tracks in this playlist will simply become available for other playlists.
+          </p>
+        </div>
+        <footer class="modal-footer">
+          <button id="btn-cancel-playlist-delete" type="button" class="btn">Cancel</button>
+          <button id="btn-confirm-playlist-delete" type="button" class="btn btn--danger">Delete Playlist</button>
+        </footer>
+      </div>
+    </div>
+
+    <!-- Customize Playlist Modal -->
+    <div id="playlist-customize-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="playlist-customize-modal-title" hidden>
+      <form id="playlist-customize-form" class="modal-card modal-card--customize" novalidate>
+        <header class="modal-header">
+          <div>
+            <h2 id="playlist-customize-modal-title" class="modal-title">Customize Playlist</h2>
+            <p id="playlist-customize-modal-subtitle" class="modal-subtitle">
+              Update the playlist name and custom cover artwork.
+            </p>
+          </div>
+          <button id="btn-close-playlist-customize" type="button" class="btn btn--compact">Cancel</button>
+        </header>
+        <div class="playlist-modal-body playlist-customize-body">
+          <div class="playlist-customize-layout">
+            <div class="playlist-customize-cover-panel">
+              <div id="playlist-customize-preview" class="playlist-customize-preview">
+                <div id="playlist-customize-preview-fallback" class="playlist-art-fallback" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                    <path d="M9 18V5l12-2v13M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0zm12-2a3 3 0 1 1-6 0 3 3 0 0 1 6 0z" stroke-linecap="round" stroke-linejoin="round" />
+                  </svg>
+                </div>
+              </div>
+              <div class="playlist-customize-cover-actions">
+                <button id="btn-customize-change-cover" type="button" class="btn btn--compact">
+                  Change Cover
+                </button>
+                <button id="btn-customize-remove-cover" type="button" class="btn btn--compact btn--danger">
+                  Remove Cover
+                </button>
+              </div>
+            </div>
+            <div class="playlist-customize-fields">
+              <label for="playlist-customize-name-input" class="playlist-field-label">Playlist Name</label>
+              <input
+                id="playlist-customize-name-input"
+                class="playlist-text-input"
+                type="text"
+                maxlength="120"
+                placeholder="e.g. Late Night Focus"
+                autocomplete="off"
+              />
+              <p class="playlist-customize-hint">
+                Supports PNG, JPG, and WEBP images. Your original image file stays untouched; remove the cover anytime to restore automatic collage artwork.
+              </p>
+              <p id="playlist-customize-error" class="playlist-field-error" role="alert" hidden></p>
+            </div>
+          </div>
+        </div>
+        <footer class="modal-footer">
+          <button id="btn-cancel-playlist-customize" type="button" class="btn">Cancel</button>
+          <button id="btn-submit-playlist-customize" type="submit" class="btn btn--primary" disabled>
+            Save Changes
+          </button>
+        </footer>
+      </form>
+    </div>
+
+    <!-- Add Songs to Playlist Modal -->
+    <div id="playlist-add-songs-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="playlist-add-songs-modal-title" hidden>
+      <div class="modal-card modal-card--add-songs">
+        <header class="modal-header">
+          <div>
+            <h2 id="playlist-add-songs-modal-title" class="modal-title">Add Songs</h2>
+            <p id="playlist-add-songs-subtitle" class="modal-subtitle">
+              Choose tracks from your local library.
+            </p>
+          </div>
+          <button id="btn-close-playlist-add-songs" type="button" class="btn btn--compact">Cancel</button>
+        </header>
+        <div class="playlist-modal-body playlist-add-songs-body">
+          <div class="playlist-add-songs-toolbar">
+            <input
+              id="playlist-add-songs-search"
+              class="playlist-text-input"
+              type="search"
+              placeholder="Search tracks by title, artist, or album..."
+              autocomplete="off"
+            />
+            <span id="playlist-add-songs-selected-count" class="playlist-add-songs-count">0 selected</span>
+          </div>
+          <p class="playlist-customize-hint">
+            Only library tracks not currently assigned to any custom playlist are shown here.
+          </p>
+          <p id="playlist-add-songs-error" class="playlist-field-error playlist-add-songs-error" role="alert" hidden></p>
+          <div id="playlist-add-songs-empty" class="library-empty playlist-add-songs-empty" hidden>
+            <p id="playlist-add-songs-empty-text">No matching tracks found in your library.</p>
+          </div>
+          <ul id="playlist-add-songs-list" class="playlist-add-songs-list" aria-label="Library tracks to add"></ul>
+        </div>
+        <footer class="modal-footer">
+          <button id="btn-cancel-playlist-add-songs" type="button" class="btn">Cancel</button>
+          <button id="btn-submit-playlist-add-songs" type="button" class="btn btn--primary" disabled>
+            Add Selected
+          </button>
+        </footer>
+      </div>
+    </div>
+
+    <!-- Playlist Context Menu -->
+    <div id="playlist-context-menu" class="playlist-context-menu" role="menu" aria-label="Playlist actions" hidden></div>
+
+    <!-- Windows Uninstallation Farewell Modal Dialog -->
+    <div id="farewell-uninstall-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="farewell-title" hidden>
+      <div class="modal-card modal-card--compact">
+        <header class="modal-header">
+          <div>
+            <h2 id="farewell-title" class="modal-title">Before you go.</h2>
+            <p class="modal-subtitle">Every journey has its final track.</p>
+          </div>
+          <button id="btn-close-farewell-modal" type="button" class="btn btn--compact">Cancel</button>
+        </header>
+        <div class="delete-modal-body">
+          <p class="delete-modal-message">
+            Are you sure you want to uninstall AURELIS from this computer?
+          </p>
+          <p style="font-size:0.86rem;color:var(--text-secondary);line-height:1.6;font-style:italic;margin:4px 0 8px;">
+            "Thank you for letting AURELIS be part of your listening journey. Your music was always yours. Keep listening."
+          </p>
+          <label class="settings-toggle-row" style="margin-top:6px;cursor:pointer;background:rgba(255,255,255,0.03);">
+            <span>
+              <strong>Also remove AURELIS application data</strong>
+              <small class="settings-row-hint">Deletes cached album artwork, playback history, and local settings database.</small>
+            </span>
+            <input id="farewell-remove-app-data-checkbox" type="checkbox" />
+          </label>
+          <p class="delete-modal-warning" style="margin-top:8px;">
+            Your original music files and personal audio collections are strictly preserved and will never be moved, altered, or deleted.
+          </p>
+        </div>
+        <footer class="modal-footer">
+          <button id="btn-cancel-farewell" type="button" class="btn">Cancel</button>
+          <button id="btn-confirm-uninstall" type="button" class="btn btn--danger">Uninstall AURELIS</button>
+        </footer>
+      </div>
+    </div>
+
+    <script type="module" src="src/app.js"></script>
+  </body>
+</html>

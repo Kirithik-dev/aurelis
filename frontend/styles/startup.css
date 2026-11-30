@@ -1,0 +1,664 @@
+/* ==========================================================================
+   AURELIS — Cinematic Startup Loading Screen
+   Pure CSS Fluted Glass, Moving Ambient Illumination & Layered Typography
+   ========================================================================== */
+
+:root {
+  --bg-obsidian: #070605;
+  --bg-espresso: #120b09;
+
+  --text-ivory: #f7efe2;
+  --text-champagne: #efdfca;
+  --text-peach-muted: rgba(218, 189, 159, 0.82);
+
+  --ease-cinematic: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-ambient: cubic-bezier(0.45, 0.05, 0.55, 0.95);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background-color: var(--bg-obsidian);
+  color: var(--text-ivory);
+  font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  user-select: none;
+}
+
+/* --------------------------------------------------------------------------
+   Root Full-Screen Stage
+   -------------------------------------------------------------------------- */
+
+.aurelis-startup {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: 99999;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  transition: opacity 0.85s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+  background: linear-gradient(
+    180deg,
+    #060504 0%,
+    #0b0807 34%,
+    #150f0c 64%,
+    #110b09 86%,
+    #090605 100%
+  );
+}
+
+.aurelis-startup.is-hidden {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.brand-error {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  margin-top: 1.2rem;
+  max-width: 480px;
+  text-align: center;
+}
+
+.brand-error-text {
+  font-family: 'Inter', 'Segoe UI', system-ui, sans-serif;
+  font-size: 0.84rem;
+  line-height: 1.5;
+  color: #ffb4ae;
+  background: rgba(185, 62, 54, 0.16);
+  border: 1px solid rgba(226, 98, 88, 0.38);
+  border-radius: 8px;
+  padding: 8px 14px;
+}
+
+.brand-retry-btn {
+  background: rgba(232, 176, 136, 0.14);
+  border: 1px solid rgba(232, 176, 136, 0.38);
+  color: var(--text-ivory);
+  font-family: 'Inter', 'Segoe UI', system-ui, sans-serif;
+  font-size: 0.82rem;
+  font-weight: 500;
+  padding: 6px 16px;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: background 0.2s ease, border-color 0.2s ease;
+}
+
+.brand-retry-btn:hover {
+  background: rgba(232, 176, 136, 0.26);
+  border-color: rgba(232, 176, 136, 0.6);
+}
+
+/* --------------------------------------------------------------------------
+   Layer 1: Moving Ambient Light Stage (GPU-composited transform & opacity)
+   -------------------------------------------------------------------------- */
+
+.ambient-stage {
+  position: absolute;
+  inset: -12%;
+  z-index: 1;
+  pointer-events: none;
+  filter: blur(44px);
+  transform: translateZ(0);
+}
+
+/* Wide sweeping U-bowl / warm taupe-bronze crescent */
+.light-bowl {
+  position: absolute;
+  left: 50%;
+  top: 59%;
+  width: 118vw;
+  height: 58vh;
+  transform: translate3d(-50%, -50%, 0);
+  background: radial-gradient(
+    ellipse 62% 52% at 50% 54%,
+    rgba(176, 151, 126, 0.52) 0%,
+    rgba(130, 96, 66, 0.36) 44%,
+    rgba(66, 42, 26, 0.16) 72%,
+    transparent 100%
+  );
+  animation: bowl-sway 26s var(--ease-ambient) infinite alternate;
+  will-change: transform, opacity;
+}
+
+/* Left & right asymmetrical bronze plumes curving up along outer flanks */
+.light-wing {
+  position: absolute;
+  top: 34%;
+  width: 48vw;
+  height: 54vh;
+  border-radius: 50%;
+  will-change: transform, opacity;
+}
+
+.light-wing--left {
+  left: -8vw;
+  background: radial-gradient(
+    ellipse 65% 60% at 38% 54%,
+    rgba(148, 102, 66, 0.56) 0%,
+    rgba(96, 62, 38, 0.28) 54%,
+    transparent 85%
+  );
+  animation: wing-left-drift 22s var(--ease-ambient) infinite alternate;
+}
+
+.light-wing--right {
+  right: -8vw;
+  top: 30%;
+  background: radial-gradient(
+    ellipse 68% 62% at 62% 50%,
+    rgba(162, 114, 74, 0.62) 0%,
+    rgba(108, 70, 44, 0.32) 52%,
+    transparent 85%
+  );
+  animation: wing-right-drift 24s var(--ease-ambient) infinite alternate;
+}
+
+/* Secondary warm champagne-peach ribbon drifting horizontally in counter-phase */
+.light-ribbon {
+  position: absolute;
+  left: 50%;
+  top: 63%;
+  width: 56vw;
+  height: 36vh;
+  transform: translate3d(-50%, -50%, 0);
+  background: radial-gradient(
+    ellipse 55% 48% at 50% 50%,
+    rgba(220, 192, 158, 0.44) 0%,
+    rgba(166, 128, 94, 0.24) 48%,
+    transparent 82%
+  );
+  animation: ribbon-travel 20s var(--ease-ambient) infinite alternate;
+  will-change: transform, opacity;
+}
+
+/* Primary luminous champagne-ivory core gliding horizontally behind the flutes */
+.light-core {
+  position: absolute;
+  left: 50%;
+  top: 66%;
+  width: min(54vw, 720px);
+  height: 44vh;
+  transform: translate3d(-50%, -50%, 0);
+  background: radial-gradient(
+    ellipse 52% 48% at 50% 50%,
+    rgba(244, 227, 200, 0.92) 0%,
+    rgba(222, 198, 166, 0.72) 28%,
+    rgba(176, 141, 106, 0.38) 56%,
+    rgba(104, 70, 46, 0.14) 78%,
+    transparent 100%
+  );
+  animation:
+    core-travel 18s var(--ease-ambient) infinite alternate,
+    core-breathe 9s ease-in-out infinite alternate;
+  will-change: transform, opacity;
+}
+
+/* Upper-center deep obsidian shadow tongue preserving dramatic top contrast */
+.shadow-tongue {
+  position: absolute;
+  left: 50%;
+  top: 18%;
+  width: 68vw;
+  height: 50vh;
+  transform: translate3d(-50%, -50%, 0);
+  background: radial-gradient(
+    ellipse 56% 58% at 50% 38%,
+    rgba(6, 5, 4, 0.96) 0%,
+    rgba(8, 7, 5, 0.78) 54%,
+    transparent 100%
+  );
+  animation: tongue-drift 23s var(--ease-ambient) infinite alternate;
+  will-change: transform;
+}
+
+/* --------------------------------------------------------------------------
+   Layer 2: Frosted Glass Diffusion Plane
+   -------------------------------------------------------------------------- */
+
+.glass-diffusion {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  backdrop-filter: blur(26px) saturate(108%);
+  -webkit-backdrop-filter: blur(26px) saturate(108%);
+}
+
+/* --------------------------------------------------------------------------
+   Layer 3: Vertical Fluted Glass Panels (Uneven Architectural Reeds)
+   -------------------------------------------------------------------------- */
+
+.fluted-panels {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  display: flex;
+  align-items: stretch;
+  pointer-events: none;
+}
+
+.flute-panel {
+  position: relative;
+  height: 100%;
+  min-width: 0;
+  flex-basis: 0;
+  flex-grow: var(--rib-flex, 1);
+  overflow: hidden;
+
+  /* Cylindrical reed optical gradient: groove shadow -> specular bevel -> arch -> trough */
+  background: linear-gradient(
+    90deg,
+    rgba(4, 3, 2, 0.58) 0%,
+    rgba(255, 246, 232, 0.088) 4.5%,
+    rgba(255, 244, 228, 0.032) 18%,
+    rgba(242, 224, 198, 0.048) 44%,
+    rgba(12, 8, 6, 0.14) 76%,
+    rgba(255, 242, 224, 0.055) 95.5%,
+    rgba(4, 3, 2, 0.64) 100%
+  );
+
+  /* Crisp vertical seam hairlines visible from obsidian top to espresso base */
+  box-shadow:
+    inset 1px 0 0 rgba(255, 245, 230, 0.072),
+    inset -1px 0 0 rgba(4, 3, 2, 0.48);
+}
+
+/* Uneven vertical light-reach shading per panel */
+.flute-panel::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    rgba(6, 5, 4, 0.56) 0%,
+    rgba(6, 5, 4, 0.14) var(--rib-top-stop, 38%),
+    rgba(244, 224, 196, var(--rib-glow, 0.04)) 64%,
+    rgba(16, 10, 8, 0.48) var(--rib-bot-stop, 88%),
+    rgba(7, 5, 4, 0.72) 100%
+  );
+  opacity: 0.92;
+}
+
+/* Travelling internal specular glass reflection synced with moving ambient light */
+.flute-panel::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 242, 222, 0.11) 24%,
+    rgba(232, 206, 174, 0.045) 54%,
+    transparent 100%
+  );
+  -webkit-mask-image: linear-gradient(
+    180deg,
+    rgba(0, 0, 0, 0.18) 0%,
+    rgba(0, 0, 0, 0.65) 45%,
+    rgba(0, 0, 0, 1) 66%,
+    rgba(0, 0, 0, 0.35) 90%,
+    rgba(0, 0, 0, 0.12) 100%
+  );
+  mask-image: linear-gradient(
+    180deg,
+    rgba(0, 0, 0, 0.18) 0%,
+    rgba(0, 0, 0, 0.65) 45%,
+    rgba(0, 0, 0, 1) 66%,
+    rgba(0, 0, 0, 0.35) 90%,
+    rgba(0, 0, 0, 0.12) 100%
+  );
+  opacity: 0.18;
+  transform: translate3d(-12%, 0, 0);
+  animation: flute-reflection var(--sheen-duration, 16s) var(--ease-ambient)
+    var(--sheen-delay, 0s) infinite alternate;
+  will-change: transform, opacity;
+}
+
+/* --------------------------------------------------------------------------
+   Layer 4: Atmospheric Perimeter Vignette & Subtle Central Legibility Scrim
+   -------------------------------------------------------------------------- */
+
+.glass-vignette {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+  background:
+    /* Subtle radial protective shadow behind center text for effortless legibility */
+    radial-gradient(
+      ellipse 42% 28% at 50% 50%,
+      rgba(9, 7, 6, 0.42) 0%,
+      rgba(9, 7, 6, 0.18) 56%,
+      transparent 100%
+    ),
+    /* Deep top & bottom atmospheric frame */
+    linear-gradient(
+      180deg,
+      rgba(6, 5, 4, 0.88) 0%,
+      rgba(6, 5, 4, 0.32) 24%,
+      transparent 44%,
+      transparent 74%,
+      rgba(14, 9, 7, 0.68) 90%,
+      rgba(6, 5, 4, 0.94) 100%
+    ),
+    /* Deep side edge framing */
+    radial-gradient(
+      ellipse 94% 92% at 50% 55%,
+      transparent 58%,
+      rgba(6, 5, 4, 0.72) 100%
+    );
+}
+
+/* --------------------------------------------------------------------------
+   Layer 5: AURELIS Centered Branding & Loading Indicator
+   -------------------------------------------------------------------------- */
+
+.brand-centerpiece {
+  position: relative;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 2rem;
+  max-width: 90vw;
+}
+
+.brand-wordmark {
+  font-family: 'Josefin Sans', 'Segoe UI', sans-serif;
+  font-weight: 300;
+  font-size: clamp(2.1rem, 4.4vw, 3.55rem);
+  line-height: 1.1;
+  letter-spacing: 0.44em;
+  /* Compensate trailing letter-spacing so the wordmark is optically centered */
+  padding-left: 0.44em;
+  color: var(--text-ivory);
+  text-shadow:
+    0 2px 28px rgba(235, 214, 184, 0.24),
+    0 1px 12px rgba(6, 5, 4, 0.72);
+  opacity: 0;
+  transform: translate3d(0, 6px, 0) scale(0.985);
+  animation: wordmark-reveal 1.25s var(--ease-cinematic) 0.12s forwards;
+}
+
+.brand-greeting {
+  margin-top: clamp(1.35rem, 2.6vh, 2rem);
+  font-family: 'Josefin Sans', 'Segoe UI', sans-serif;
+  font-weight: 400;
+  font-size: clamp(1.125rem, 1.85vw, 1.45rem);
+  line-height: 1.4;
+  letter-spacing: 0.045em;
+  color: var(--text-champagne);
+  text-shadow: 0 2px 18px rgba(6, 5, 4, 0.75);
+  opacity: 0;
+  transform: translate3d(0, 14px, 0);
+  animation: greeting-reveal 1s var(--ease-cinematic) 0.48s forwards;
+}
+
+.brand-status {
+  margin-top: 0.6rem;
+  font-family: 'Inter', 'Segoe UI', system-ui, sans-serif;
+  font-weight: 400;
+  font-size: clamp(0.84rem, 1.05vw, 0.94rem);
+  line-height: 1.5;
+  letter-spacing: 0.03em;
+  color: var(--text-peach-muted);
+  text-shadow: 0 1px 12px rgba(6, 5, 4, 0.8);
+  opacity: 0;
+  transform: translate3d(0, 8px, 0);
+  animation: status-reveal 0.95s var(--ease-cinematic) 0.82s forwards;
+}
+
+/* Thin champagne indeterminate shimmer line */
+.loading-indicator {
+  position: relative;
+  margin-top: 1.65rem;
+  width: clamp(118px, 12vw, 164px);
+  height: 1.5px;
+  border-radius: 999px;
+  overflow: hidden;
+  background: rgba(232, 209, 178, 0.14);
+  opacity: 0;
+  animation: status-reveal 0.9s var(--ease-cinematic) 1.05s forwards;
+}
+
+.loading-indicator__beam {
+  position: absolute;
+  inset: 0;
+  width: 58%;
+  border-radius: 999px;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(244, 224, 194, 0.55) 35%,
+    rgba(250, 238, 218, 0.96) 50%,
+    rgba(244, 224, 194, 0.55) 65%,
+    transparent 100%
+  );
+  box-shadow: 0 0 12px rgba(244, 224, 194, 0.45);
+  transform: translate3d(-110%, 0, 0);
+  animation: champagne-sweep 2.8s cubic-bezier(0.45, 0.05, 0.55, 0.95) 1.15s infinite;
+  will-change: transform;
+}
+
+/* --------------------------------------------------------------------------
+   Keyframes — Ambient Background Travel & Typography Entrances
+   -------------------------------------------------------------------------- */
+
+@keyframes bowl-sway {
+  0% {
+    transform: translate3d(-56%, -50%, 0) scaleX(0.96);
+    opacity: 0.84;
+  }
+  50% {
+    transform: translate3d(-47%, -52%, 0) scaleX(1.04);
+    opacity: 0.96;
+  }
+  100% {
+    transform: translate3d(-43%, -49%, 0) scaleX(0.98);
+    opacity: 0.88;
+  }
+}
+
+@keyframes wing-left-drift {
+  0% {
+    transform: translate3d(-3vw, 2vh, 0) scale(0.96);
+    opacity: 0.72;
+  }
+  50% {
+    transform: translate3d(7vw, -2vh, 0) scale(1.06);
+    opacity: 0.94;
+  }
+  100% {
+    transform: translate3d(2vw, 3vh, 0) scale(1);
+    opacity: 0.8;
+  }
+}
+
+@keyframes wing-right-drift {
+  0% {
+    transform: translate3d(3vw, -2vh, 0) scale(1.04);
+    opacity: 0.92;
+  }
+  50% {
+    transform: translate3d(-8vw, 2vh, 0) scale(0.96);
+    opacity: 0.76;
+  }
+  100% {
+    transform: translate3d(-2vw, -3vh, 0) scale(1.02);
+    opacity: 0.88;
+  }
+}
+
+@keyframes ribbon-travel {
+  0% {
+    transform: translate3d(-66%, -48%, 0) scaleX(0.94);
+    opacity: 0.45;
+  }
+  50% {
+    transform: translate3d(-44%, -53%, 0) scaleX(1.08);
+    opacity: 0.78;
+  }
+  100% {
+    transform: translate3d(-34%, -49%, 0) scaleX(0.96);
+    opacity: 0.52;
+  }
+}
+
+@keyframes core-travel {
+  0% {
+    transform: translate3d(-66%, -50%, 0);
+  }
+  50% {
+    transform: translate3d(-48%, -53%, 0);
+  }
+  100% {
+    transform: translate3d(-34%, -48%, 0);
+  }
+}
+
+@keyframes core-breathe {
+  0% {
+    opacity: 0.82;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+
+@keyframes tongue-drift {
+  0% {
+    transform: translate3d(-46%, -50%, 0);
+  }
+  100% {
+    transform: translate3d(-54%, -47%, 0);
+  }
+}
+
+@keyframes flute-reflection {
+  0% {
+    opacity: 0.12;
+    transform: translate3d(-16%, 0, 0);
+  }
+  50% {
+    opacity: 0.62;
+    transform: translate3d(6%, 0, 0);
+  }
+  100% {
+    opacity: 0.22;
+    transform: translate3d(18%, 0, 0);
+  }
+}
+
+@keyframes wordmark-reveal {
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes greeting-reveal {
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes status-reveal {
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes champagne-sweep {
+  0% {
+    transform: translate3d(-115%, 0, 0);
+  }
+  100% {
+    transform: translate3d(210%, 0, 0);
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Accessibility: Respect prefers-reduced-motion
+   -------------------------------------------------------------------------- */
+
+@media (prefers-reduced-motion: reduce) {
+  .light-bowl,
+  .light-wing,
+  .light-ribbon,
+  .light-core,
+  .shadow-tongue,
+  .flute-panel::after {
+    animation: none;
+  }
+
+  .flute-panel::after {
+    opacity: 0.34;
+    transform: translate3d(0, 0, 0);
+  }
+
+  .brand-wordmark,
+  .brand-greeting,
+  .brand-status,
+  .loading-indicator {
+    animation: none;
+    opacity: 1;
+    transform: none;
+  }
+
+  .loading-indicator__beam {
+    animation: none;
+    left: 21%;
+    transform: none;
+    opacity: 0.72;
+  }
+}
+
+[data-reduced-motion="true"] .light-bowl,
+[data-reduced-motion="true"] .light-wing,
+[data-reduced-motion="true"] .light-ribbon,
+[data-reduced-motion="true"] .light-core,
+[data-reduced-motion="true"] .shadow-tongue,
+[data-reduced-motion="true"] .flute-panel::after {
+  animation: none !important;
+}
+
+[data-reduced-motion="true"] .flute-panel::after {
+  opacity: 0.34 !important;
+  transform: translate3d(0, 0, 0) !important;
+}
+
+[data-reduced-motion="true"] .brand-wordmark,
+[data-reduced-motion="true"] .brand-greeting,
+[data-reduced-motion="true"] .brand-status,
+[data-reduced-motion="true"] .loading-indicator {
+  animation: none !important;
+  opacity: 1 !important;
+  transform: none !important;
+}
+
+[data-reduced-motion="true"] .loading-indicator__beam {
+  animation: none !important;
+  left: 21% !important;
+  transform: none !important;
+  opacity: 0.72 !important;
+}
