@@ -149,32 +149,46 @@ pub fn system_uninstall_app(
     Ok(())
 }
 
-/// Resets AURELIS-managed application data (SQLite tables, settings cache,
-/// artwork cache, and logs) without exiting the application and without
-/// touching original user music files.
+/// Deletes all AURELIS-managed application data (SQLite database, WAL/SHM,
+/// artwork cache, logs, and certificates) without touching original user music
+/// files, then exits the application completely.
 #[tauri::command]
-pub fn system_reset_app_data(state: State<'_, AppState>) -> Result<(), AppError> {
+pub fn system_reset_app_data(
+    app: tauri::AppHandle,
+    state: State<'_, AppState>,
+) -> Result<(), AppError> {
     let _ = state.playback_service.stop();
+    state.library_service.shutdown();
     state.database.reset_all_user_data()?;
-    state.settings_service.reset_settings()?;
+    state.database.shutdown();
 
-    if state.app_paths.artwork_cache_dir.exists() {
-        std::fs::remove_dir_all(&state.app_paths.artwork_cache_dir)
-            .map_err(|e| AppError::Internal(e.to_string()))?;
-    }
-    std::fs::create_dir_all(&state.app_paths.artwork_cache_dir)
-        .map_err(|e| AppError::Internal(e.to_string()))?;
+    let remove_dir_if_exists = |dir: &std::path::Path| -> Result<(), AppError> {
+        if dir.exists() {
+            std::fs::remove_dir_all(dir).map_err(|e| {
+                AppError::Internal(format!("Failed to remove {}: {e}", dir.display()))
+            })?;
+        }
+        Ok(())
+    };
 
-    if state.app_paths.logs_dir.exists() {
-        for entry in std::fs::read_dir(&state.app_paths.logs_dir)
-            .map_err(|e| AppError::Internal(e.to_string()))?
+    remove_dir_if_exists(&state.app_paths.artwork_cache_dir)?;
+    remove_dir_if_exists(&state.app_paths.logs_dir)?;
+    remove_dir_if_exists(&state.app_paths.root_dir.join("air-certs"))?;
+
+    if state.app_paths.data_dir.exists() {
+        for entry in std::fs::read_dir(&state.app_paths.data_dir)
+            .map_err(|e| AppError::Internal(format!("Failed to read data_dir: {e}")))?
         {
             let entry = entry.map_err(|e| AppError::Internal(e.to_string()))?;
             let path = entry.path();
             if path.is_file() {
-                let _ = std::fs::remove_file(path);
+                // On Windows, library.db may remain locked by the active Connection until process exit;
+                // reset_all_user_data() already cleared all tables and truncated WAL.
+                let _ = std::fs::remove_file(&path);
             }
         }
     }
+
+    app.exit(0);
     Ok(())
 }

@@ -7924,28 +7924,12 @@ async function initApp() {
     }
     if (btnUninstallCancel) btnUninstallCancel.disabled = true;
     try {
-      await systemResetAppData();
       window.localStorage?.removeItem("aurelis.onboardingDone");
       window.localStorage?.removeItem("aurelis.userName");
       window.sessionStorage?.clear();
-      tracks = [];
-      folders = [];
-      customPlaylists = [];
-      recentTracks = [];
-      popularTracks = [];
-      favoriteTrackIds.clear();
-      appSettings = await settingsGet();
-      if (uninstallScreen) uninstallScreen.hidden = true;
-      if (welcomeScreen) {
-        if (firstLaunchNameInput) firstLaunchNameInput.value = "";
-        if (btnFirstLaunchConfirm) btnFirstLaunchConfirm.disabled = true;
-        if (welcomeNameError) welcomeNameError.hidden = true;
-        welcomeScreen.hidden = false;
-        requestAnimationFrame(() => firstLaunchNameInput?.focus());
-      }
+      await systemResetAppData();
     } catch (err) {
-      showFeedback(`Reset error: ${err?.message || err}`);
-    } finally {
+      showFeedback(`Delete AURELIS failed: ${err?.message || err}`);
       if (btnUninstallDelete) {
         btnUninstallDelete.disabled = false;
         btnUninstallDelete.textContent = "Delete AURELIS";
@@ -8352,19 +8336,18 @@ async function initApp() {
     }
   }
 
-  firstLaunchNameInput?.addEventListener("input", () => {
-    const valid = firstLaunchNameInput.value.trim().length > 0;
-    if (btnFirstLaunchConfirm) btnFirstLaunchConfirm.disabled = !valid;
-    if (welcomeNameError && valid) welcomeNameError.hidden = true;
-  });
+  let isSubmittingWelcome = false;
 
-  btnFirstLaunchConfirm?.addEventListener("click", async () => {
+  async function submitFirstLaunchName() {
+    if (isSubmittingWelcome) return;
     const rawVal = firstLaunchNameInput?.value?.trim();
     if (!rawVal) {
       if (welcomeNameError) welcomeNameError.hidden = false;
       firstLaunchNameInput?.focus();
       return;
     }
+    isSubmittingWelcome = true;
+    if (btnFirstLaunchConfirm) btnFirstLaunchConfirm.disabled = true;
     try {
       await saveAppSettingsPatch({ displayName: rawVal });
       window.localStorage?.setItem("aurelis.onboardingDone", "true");
@@ -8377,8 +8360,28 @@ async function initApp() {
       welcomeScreen.hidden = true;
     } catch (err) {
       showFeedback(formatError(err));
+      if (btnFirstLaunchConfirm) btnFirstLaunchConfirm.disabled = false;
+    } finally {
+      isSubmittingWelcome = false;
+    }
+  }
+
+  firstLaunchNameInput?.addEventListener("input", () => {
+    const valid = firstLaunchNameInput.value.trim().length > 0;
+    if (btnFirstLaunchConfirm && !isSubmittingWelcome) {
+      btnFirstLaunchConfirm.disabled = !valid;
+    }
+    if (welcomeNameError && valid) welcomeNameError.hidden = true;
+  });
+
+  firstLaunchNameInput?.addEventListener("keydown", (e) => {
+    if (e.key === "Enter") {
+      e.preventDefault();
+      submitFirstLaunchName();
     }
   });
+
+  btnFirstLaunchConfirm?.addEventListener("click", submitFirstLaunchName);
 
   // Coordinate startup readiness and smooth transition from fluted-glass screen
   async function performStartupSequence() {
