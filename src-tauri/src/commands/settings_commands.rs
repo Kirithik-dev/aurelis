@@ -14,8 +14,7 @@ pub fn settings_update(
     settings: AppSettings,
     state: State<'_, AppState>,
 ) -> Result<AppSettings, AppError> {
-    crate::air::shortcut::update_global_controls(&settings.global_controls);
-    crate::air::shortcut::set_target_shortcut(&settings.air.activation_shortcut);
+    crate::shortcuts::update_global_controls(&settings.global_controls);
     state.settings_service.update_settings(settings)
 }
 

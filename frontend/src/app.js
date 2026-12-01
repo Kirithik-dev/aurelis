@@ -73,7 +73,6 @@ import {
   settingsUpdate,
   systemGetUserGreeting,
   systemResetAppData,
-  systemUninstallApp,
   getAppInfo,
   windowClose,
   windowIsMaximized,
@@ -6190,13 +6189,13 @@ async function initApp() {
     pendingDeleteTracks = unique;
     if (unique.length === 1) {
       const target = unique[0];
-      deleteModalTitle.textContent = "Delete Track Permanently";
+      deleteModalTitle.textContent = "Remove Track from Library";
       deleteModalSubtitle.textContent = `${target.title} — ${target.artist}`;
-      deleteModalMessage.textContent = `Are you sure you want to delete "${target.title}" from AURELIS and permanently delete its file from your computer?`;
+      deleteModalMessage.textContent = `Remove "${target.title}" from your AURELIS library? Its original audio file will remain untouched on your device.`;
     } else {
-      deleteModalTitle.textContent = "Delete Selected Tracks";
+      deleteModalTitle.textContent = "Remove Selected Tracks";
       deleteModalSubtitle.textContent = `${unique.length} tracks selected`;
-      deleteModalMessage.textContent = `Are you sure you want to remove ${unique.length} tracks from AURELIS and permanently delete their original audio files from your computer?`;
+      deleteModalMessage.textContent = `Remove ${unique.length} tracks from your AURELIS library? Their original audio files will remain untouched on your device.`;
     }
 
     btnConfirmDelete.disabled = false;
@@ -7897,12 +7896,6 @@ async function initApp() {
 
   // --- Farewell & Uninstallation Flow ---
   const btnUninstallAurelis = document.getElementById("btn-uninstall-aurelis");
-  const farewellModal = document.getElementById("farewell-uninstall-modal");
-  const btnCloseFarewellModal = document.getElementById("btn-close-farewell-modal");
-  const btnCancelFarewell = document.getElementById("btn-cancel-farewell");
-  const btnConfirmUninstall = document.getElementById("btn-confirm-uninstall");
-  const farewellRemoveDataCb = document.getElementById("farewell-remove-app-data-checkbox");
-
   const uninstallScreen = document.getElementById("aurelis-uninstall-screen");
   const btnUninstallCancel = document.getElementById("btn-uninstall-cancel");
   const btnUninstallDelete = document.getElementById("btn-uninstall-delete");
@@ -7910,8 +7903,6 @@ async function initApp() {
   btnUninstallAurelis?.addEventListener("click", () => {
     if (uninstallScreen) {
       uninstallScreen.hidden = false;
-    } else if (farewellModal) {
-      farewellModal.hidden = false;
     }
   });
   btnUninstallCancel?.addEventListener("click", () => {
@@ -7935,25 +7926,6 @@ async function initApp() {
         btnUninstallDelete.textContent = "Delete AURELIS";
       }
       if (btnUninstallCancel) btnUninstallCancel.disabled = false;
-    }
-  });
-
-  const closeFarewell = () => {
-    if (farewellModal) farewellModal.hidden = true;
-  };
-  btnCloseFarewellModal?.addEventListener("click", closeFarewell);
-  btnCancelFarewell?.addEventListener("click", closeFarewell);
-
-  btnConfirmUninstall?.addEventListener("click", async () => {
-    const removeAppData = Boolean(farewellRemoveDataCb?.checked);
-    btnConfirmUninstall.disabled = true;
-    btnConfirmUninstall.textContent = "Uninstalling...";
-    try {
-      await systemUninstallApp(removeAppData);
-    } catch (err) {
-      showFeedback(`Uninstall error: ${err?.message || err}`);
-      btnConfirmUninstall.disabled = false;
-      btnConfirmUninstall.textContent = "Uninstall AURELIS";
     }
   });
   btnAirCalibrate?.addEventListener("click", async () => {
@@ -8320,20 +8292,17 @@ async function initApp() {
   const btnFirstLaunchConfirm = document.getElementById("btn-first-launch-confirm");
   const welcomeNameError = document.getElementById("welcome-name-error");
 
-  function checkFirstLaunchIdentity(defaultName) {
+  function isOnboardingRequired(settings = appSettings) {
+    return !(settings?.displayName && String(settings.displayName).trim().length > 0);
+  }
+
+  function showWelcomeScreen() {
     if (!welcomeScreen) return;
-    const isFirstTime = !appSettings?.displayName && !window.localStorage?.getItem("aurelis.onboardingDone");
-    if (isFirstTime) {
-      if (firstLaunchNameInput) {
-        firstLaunchNameInput.value = defaultName && defaultName !== "Listener" ? defaultName : "";
-      }
-      if (btnFirstLaunchConfirm) {
-        btnFirstLaunchConfirm.disabled = !(firstLaunchNameInput?.value?.trim().length > 0);
-      }
-      if (welcomeNameError) welcomeNameError.hidden = true;
-      welcomeScreen.hidden = false;
-      requestAnimationFrame(() => firstLaunchNameInput?.focus());
-    }
+    if (firstLaunchNameInput) firstLaunchNameInput.value = "";
+    if (btnFirstLaunchConfirm) btnFirstLaunchConfirm.disabled = true;
+    if (welcomeNameError) welcomeNameError.hidden = true;
+    welcomeScreen.hidden = false;
+    requestAnimationFrame(() => firstLaunchNameInput?.focus());
   }
 
   let isSubmittingWelcome = false;
@@ -8350,15 +8319,18 @@ async function initApp() {
     if (btnFirstLaunchConfirm) btnFirstLaunchConfirm.disabled = true;
     try {
       await saveAppSettingsPatch({ displayName: rawVal });
-      window.localStorage?.setItem("aurelis.onboardingDone", "true");
-      window.localStorage?.setItem("aurelis.userName", rawVal);
       if (greetingText) {
         const tod = getTimeOfDayGreeting();
         greetingText.textContent = `${tod}, ${rawVal}.`;
       }
+      navigateTo("home", false);
       pushNotification(`Welcome to AURELIS, ${rawVal}.`);
       welcomeScreen.hidden = true;
     } catch (err) {
+      if (welcomeNameError) {
+        welcomeNameError.textContent = formatError(err);
+        welcomeNameError.hidden = false;
+      }
       showFeedback(formatError(err));
       if (btnFirstLaunchConfirm) btnFirstLaunchConfirm.disabled = false;
     } finally {
@@ -8402,29 +8374,7 @@ async function initApp() {
     if (startupStatus) startupStatus.textContent = "Connecting to AURELIS audio engine & library...";
 
     try {
-      // 1. Resolve user identity and dynamic greeting
-      logStage("identity", "started", "Resolving listener identity greeting");
-      const idStart = performance.now();
-      let userGreetingName = "Listener";
-      try {
-        const resolved = await systemGetUserGreeting();
-        if (resolved && resolved.trim()) {
-          userGreetingName = resolved.trim();
-        }
-      } catch (err) {
-        // Fall back to stored or neutral greeting name cleanly
-        const local = window.localStorage?.getItem("aurelis.userName");
-        if (local && local.trim()) userGreetingName = local.trim();
-        logStage("identity", "degraded", `Fallback greeting used: ${err?.message || err}`);
-      }
-      logStage("identity", "completed", `Listener greeting '${userGreetingName}' resolved in ${(performance.now() - idStart).toFixed(1)}ms`);
-
-      if (greetingText) {
-        const tod = getTimeOfDayGreeting();
-        greetingText.textContent = `${tod}, ${userGreetingName}.`;
-      }
-
-      // 2. Load essential SQLite settings & Reduced Motion configuration
+      // 1. Load essential SQLite settings & Reduced Motion configuration (authoritative for identity/onboarding)
       logStage("settings", "started", "Retrieving app preferences from SQLite database");
       const settingsStart = performance.now();
       if (startupStatus) startupStatus.textContent = "Loading audio preferences & settings...";
@@ -8432,18 +8382,30 @@ async function initApp() {
       document.documentElement.dataset.reducedMotion = String(Boolean(appSettings.reducedMotion));
       logStage("settings", "completed", `Settings loaded in ${(performance.now() - settingsStart).toFixed(1)}ms (schema v${appSettings.schemaVersion})`);
 
-      // 3. Initialize AIR status
-      logStage("air", "started", "Connecting to AURELIS AIR service");
-      const airStart = performance.now();
-      try {
-        airRuntimeStatus = await airGetStatus();
-        if (airRuntimeStatus?.active && airRuntimeStatus?.activeMode === "webcam") {
-          warmAirWebcamSystem(airRuntimeStatus.settings?.preferredWebcamId).catch(() => { });
+      // 2. Resolve user identity from AURELIS-owned settings
+      logStage("identity", "started", "Resolving listener identity greeting");
+      const idStart = performance.now();
+      const needsOnboarding = isOnboardingRequired(appSettings);
+      let userGreetingName = "Listener";
+      if (!needsOnboarding) {
+        userGreetingName = appSettings.displayName.trim();
+      } else {
+        try {
+          const resolved = await systemGetUserGreeting();
+          if (resolved && resolved.trim()) {
+            userGreetingName = resolved.trim();
+          }
+        } catch (err) {
+          logStage("identity", "degraded", `Greeting fallback used: ${err?.message || err}`);
         }
-        logStage("air", "completed", `AIR initialized in ${(performance.now() - airStart).toFixed(1)}ms (mode: ${airRuntimeStatus?.activeMode})`);
-      } catch (err) {
-        logStage("air", "degraded", `Non-fatal AIR init: ${err?.message || err}`);
       }
+      logStage("identity", "completed", `Listener greeting '${userGreetingName}' resolved in ${(performance.now() - idStart).toFixed(1)}ms (needsOnboarding=${needsOnboarding})`);
+
+      if (greetingText) {
+        const tod = getTimeOfDayGreeting();
+        greetingText.textContent = `${tod}, ${userGreetingName}.`;
+      }
+
       renderSettingsAndAirUI();
 
       // 4. Load library tracks and active playback engine state
@@ -8459,8 +8421,12 @@ async function initApp() {
       renderPlaybackState(initialPlayback);
       logStage("playback", "completed", `Playback state retrieved in ${(performance.now() - pbStart).toFixed(1)}ms (status: ${initialPlayback.status})`);
 
-      // 5. Navigate to Home view
-      navigateTo("home", false);
+      // 5. Route to Welcome screen or Home view BEFORE dismissing splash so Home never flashes on first launch
+      if (needsOnboarding) {
+        showWelcomeScreen();
+      } else {
+        navigateTo("home", false);
+      }
 
       // 6. Transition smoothly out of startup loading screen into AURELIS (minimum duration respected)
       const elapsed = Date.now() - startupStartTime;
@@ -8473,10 +8439,7 @@ async function initApp() {
           aurelisStartup.classList.add("is-hidden");
           window.setTimeout(() => {
             aurelisStartup.hidden = true;
-            logStage("transition", "completed", "Startup screen dismissed into main application");
-
-            // Prompt for first-launch listener identity if not yet configured
-            checkFirstLaunchIdentity(userGreetingName);
+            logStage("transition", "completed", "Startup screen dismissed");
           }, 880);
         }
       }, remaining);

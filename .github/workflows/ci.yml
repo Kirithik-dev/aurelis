@@ -9,13 +9,15 @@ on:
 jobs:
   verify-windows:
     runs-on: windows-latest
-    defaults:
-      run:
-        working-directory: src-tauri
 
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
 
       - name: Install Rust stable (MSVC)
         uses: dtolnay/rust-toolchain@stable
@@ -34,14 +36,21 @@ jobs:
             src-tauri/target/
           key: ${{ runner.os }}-cargo-${{ hashFiles('src-tauri/Cargo.lock') }}
 
+      - name: Run frontend syntax and regression checks
+        run: node --experimental-vm-modules scripts/frontend-checks.mjs
+
       - name: Check formatting
+        working-directory: src-tauri
         run: cargo fmt --check
 
       - name: Run Clippy
+        working-directory: src-tauri
         run: cargo clippy --all-targets -- -D warnings
 
       - name: Run tests
+        working-directory: src-tauri
         run: cargo test
 
       - name: Build release binary
+        working-directory: src-tauri
         run: cargo build --release

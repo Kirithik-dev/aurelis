@@ -69,6 +69,13 @@ impl SettingsRepository {
 }
 
 pub fn validate_settings(settings: &AppSettings) -> Result<(), AppError> {
+    if let Some(ref name) = settings.display_name {
+        if name.trim().is_empty() {
+            return Err(AppError::InvalidInput(
+                "displayName must not be empty or whitespace-only.".into(),
+            ));
+        }
+    }
     if !settings.default_volume.is_finite() || !(0.0..=1.0).contains(&settings.default_volume) {
         return Err(AppError::InvalidInput(
             "defaultVolume must be between 0.0 and 1.0.".into(),
@@ -183,5 +190,69 @@ mod tests {
             ..AppSettings::default()
         };
         assert!(matches!(repo.save(&bad), Err(AppError::InvalidInput(_))));
+    }
+
+    #[test]
+    fn display_name_onboarding_persistence_and_whitespace_rejection() {
+        let dir = std::env::temp_dir().join(format!("aurelis_stage1_{}", uuid::Uuid::new_v4()));
+        std::fs::create_dir_all(&dir).expect("create temp dir");
+        let db_path = dir.join("library.db");
+
+        // Fresh database: no display name -> onboarding required
+        {
+            let db = Database::open(&db_path).expect("open db");
+            let repo = SettingsRepository::new(db.clone());
+            let initial = repo.load_or_default().expect("load defaults");
+            assert_eq!(initial.display_name, None);
+
+            // Whitespace-only display name must be rejected
+            let whitespace = AppSettings {
+                display_name: Some("   \t  ".to_string()),
+                ..AppSettings::default()
+            };
+            assert!(matches!(
+                repo.save(&whitespace),
+                Err(AppError::InvalidInput(_))
+            ));
+
+            // Valid display name saves cleanly
+            let valid = AppSettings {
+                display_name: Some("Kirithik".to_string()),
+                ..AppSettings::default()
+            };
+            repo.save(&valid).expect("save valid display name");
+            db.shutdown();
+        }
+
+        // Reopen database: saved display name persists -> onboarding skipped
+        {
+            let db2 = Database::open(&db_path).expect("reopen db");
+            let repo2 = SettingsRepository::new(db2.clone());
+            let loaded = repo2.load_or_default().expect("load persisted");
+            assert_eq!(loaded.display_name.as_deref(), Some("Kirithik"));
+            db2.shutdown();
+        }
+
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn legacy_air_settings_json_remains_deserializable() {
+        let db = Database::open_in_memory().expect("open in-memory");
+        {
+            let conn = db.lock().unwrap();
+            conn.execute(
+                "INSERT INTO app_settings (key, value_json, updated_at) VALUES (?1, ?2, datetime('now'))",
+                rusqlite::params![
+                    "app_settings",
+                    r#"{"schemaVersion":1,"displayName":"Alex","air":{"enabled":true,"cameraMode":"webcam","activationShortcut":"Left Shift"}}"#
+                ],
+            )
+            .unwrap();
+        }
+        let repo = SettingsRepository::new(db);
+        let loaded = repo.load_or_default().expect("load legacy settings");
+        assert_eq!(loaded.display_name.as_deref(), Some("Alex"));
+        assert_eq!(loaded.air.activation_shortcut, "Left Shift");
     }
 }
