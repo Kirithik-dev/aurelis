@@ -1,4 +1,3 @@
-pub mod air;
 pub mod app;
 pub mod audio;
 pub mod commands;
@@ -13,5 +12,6 @@ pub mod playback;
 pub mod playlists;
 pub mod services;
 pub mod settings;
+pub mod shortcuts;
 
 pub use app::run;

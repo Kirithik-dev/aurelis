@@ -351,16 +351,7 @@ pub fn library_delete_tracks(
     }
 
     // Non-destructive removal: remove only from AURELIS database, never delete original audio files.
-    let mut deleted_ids = Vec::with_capacity(target_ids.len());
-    for id in &target_ids {
-        if state.library_service.remove_track(id).is_ok() {
-            deleted_ids.push(id.clone());
-        }
-    }
-    let result = DeleteTracksResult {
-        deleted_ids,
-        failed: Vec::new(),
-    };
+    let result = state.library_service.remove_tracks(&target_ids)?;
 
     if !result.deleted_ids.is_empty() {
         emit_library_reconciliation(

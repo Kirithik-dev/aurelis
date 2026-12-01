@@ -144,8 +144,7 @@ pub fn system_reset_app_data(
 ) -> Result<(), AppError> {
     let _ = state.playback_service.stop();
     state.library_service.shutdown();
-    state.database.reset_all_user_data()?;
-    state.database.shutdown();
+    state.database.close_for_reset()?;
 
     let remove_dir_if_exists = |dir: &std::path::Path| -> Result<(), AppError> {
         if dir.exists() {
@@ -159,20 +158,7 @@ pub fn system_reset_app_data(
     remove_dir_if_exists(&state.app_paths.artwork_cache_dir)?;
     remove_dir_if_exists(&state.app_paths.logs_dir)?;
     remove_dir_if_exists(&state.app_paths.root_dir.join("air-certs"))?;
-
-    if state.app_paths.data_dir.exists() {
-        for entry in std::fs::read_dir(&state.app_paths.data_dir)
-            .map_err(|e| AppError::Internal(format!("Failed to read data_dir: {e}")))?
-        {
-            let entry = entry.map_err(|e| AppError::Internal(e.to_string()))?;
-            let path = entry.path();
-            if path.is_file() {
-                // On Windows, library.db may remain locked by the active Connection until process exit;
-                // reset_all_user_data() already cleared all tables and truncated WAL.
-                let _ = std::fs::remove_file(&path);
-            }
-        }
-    }
+    remove_dir_if_exists(&state.app_paths.data_dir)?;
 
     app.exit(0);
     Ok(())

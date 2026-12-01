@@ -111,63 +111,56 @@ pub fn run() {
             // Wire playback action callback for global media keys & shortcuts
             let pb_for_hook = Arc::clone(&state.playback_service);
             let app_for_hook = app.handle().clone();
-            crate::air::shortcut::set_playback_callback(Arc::new(
-                move |action: &str| match action {
-                    "toggle_play_pause" => {
-                        if let Ok(st) = pb_for_hook.get_state() {
-                            let res = if st.status == crate::domain::PlaybackStatus::Playing {
-                                pb_for_hook.pause()
-                            } else {
-                                pb_for_hook.resume().or_else(|_| pb_for_hook.play())
-                            };
-                            if let Ok(snap) = res {
-                                let _ = app_for_hook.emit("playback://state-changed", &snap);
-                            }
-                        }
-                    }
-                    "next_track" => {
-                        if let Ok((_, snap)) = pb_for_hook.next() {
+            crate::shortcuts::set_playback_callback(Arc::new(move |action: &str| match action {
+                "toggle_play_pause" => {
+                    if let Ok(st) = pb_for_hook.get_state() {
+                        let res = if st.status == crate::domain::PlaybackStatus::Playing {
+                            pb_for_hook.pause()
+                        } else {
+                            pb_for_hook.resume().or_else(|_| pb_for_hook.play())
+                        };
+                        if let Ok(snap) = res {
                             let _ = app_for_hook.emit("playback://state-changed", &snap);
                         }
                     }
-                    "prev_track" => {
-                        if let Ok((_, snap)) = pb_for_hook.previous() {
+                }
+                "next_track" => {
+                    if let Ok((_, snap)) = pb_for_hook.next() {
+                        let _ = app_for_hook.emit("playback://state-changed", &snap);
+                    }
+                }
+                "prev_track" => {
+                    if let Ok((_, snap)) = pb_for_hook.previous() {
+                        let _ = app_for_hook.emit("playback://state-changed", &snap);
+                    }
+                }
+                "volume_up" => {
+                    if let Ok(st) = pb_for_hook.get_state() {
+                        let new_vol = (st.volume + 0.05).min(1.0);
+                        if let Ok(snap) = pb_for_hook.set_volume(new_vol) {
                             let _ = app_for_hook.emit("playback://state-changed", &snap);
                         }
                     }
-                    "volume_up" => {
-                        if let Ok(st) = pb_for_hook.get_state() {
-                            let new_vol = (st.volume + 0.05).min(1.0);
-                            if let Ok(snap) = pb_for_hook.set_volume(new_vol) {
-                                let _ = app_for_hook.emit("playback://state-changed", &snap);
-                            }
+                }
+                "volume_down" => {
+                    if let Ok(st) = pb_for_hook.get_state() {
+                        let new_vol = (st.volume - 0.05).max(0.0);
+                        if let Ok(snap) = pb_for_hook.set_volume(new_vol) {
+                            let _ = app_for_hook.emit("playback://state-changed", &snap);
                         }
                     }
-                    "volume_down" => {
-                        if let Ok(st) = pb_for_hook.get_state() {
-                            let new_vol = (st.volume - 0.05).max(0.0);
-                            if let Ok(snap) = pb_for_hook.set_volume(new_vol) {
-                                let _ = app_for_hook.emit("playback://state-changed", &snap);
-                            }
+                }
+                "toggle_mute" => {
+                    if let Ok(st) = pb_for_hook.get_state() {
+                        if let Ok(snap) = pb_for_hook.set_mute(!st.muted) {
+                            let _ = app_for_hook.emit("playback://state-changed", &snap);
                         }
                     }
-                    "toggle_mute" => {
-                        if let Ok(st) = pb_for_hook.get_state() {
-                            if let Ok(snap) = pb_for_hook.set_mute(!st.muted) {
-                                let _ = app_for_hook.emit("playback://state-changed", &snap);
-                            }
-                        }
-                    }
-                    _ => {}
-                },
-            ));
+                }
+                _ => {}
+            }));
 
-            crate::air::shortcut::init_global_shortcut_listener(
-                app.handle().clone(),
-                Arc::new(|| false),
-                &initial_settings.air.activation_shortcut,
-                &initial_settings.global_controls,
-            );
+            crate::shortcuts::init_global_shortcut_listener(&initial_settings.global_controls);
 
             let watcher_handle = app.handle().clone();
             if let Err(err) = state.library_service.start_watcher(Arc::new(move |report| {
@@ -389,5 +382,31 @@ mod tests {
 
         drop(engine);
         let _ = std::fs::remove_dir_all(&root);
+    }
+
+    #[test]
+    fn packaging_tauri_conf_icons_and_build_script_are_valid() {
+        let manifest_dir = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR"));
+        let conf_str =
+            std::fs::read_to_string(manifest_dir.join("tauri.conf.json")).expect("tauri.conf.json");
+        let conf: serde_json::Value =
+            serde_json::from_str(&conf_str).expect("parse tauri.conf.json");
+
+        assert_eq!(conf["productName"].as_str(), Some("AURELIS"));
+        assert_eq!(conf["identifier"].as_str(), Some("com.aurelis.player"));
+        assert_eq!(conf["bundle"]["targets"][0].as_str(), Some("nsis"));
+        assert_eq!(
+            conf["bundle"]["windows"]["nsis"]["installMode"].as_str(),
+            Some("currentUser")
+        );
+        assert!(manifest_dir.join("icons/icon.ico").exists());
+        assert!(manifest_dir.join("icons/icon.png").exists());
+
+        let build_ps1 = std::fs::read_to_string(manifest_dir.join("../scripts/build.ps1"))
+            .expect("scripts/build.ps1");
+        assert!(build_ps1.contains("$ErrorActionPreference = \"Stop\""));
+        assert!(build_ps1.contains("LASTEXITCODE"));
+        assert!(build_ps1.contains("npx @tauri-apps/cli build --bundles nsis"));
+        assert!(build_ps1.contains("AURELIS_0.1.0_x64-setup.exe"));
     }
 }

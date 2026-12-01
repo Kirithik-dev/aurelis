@@ -24,11 +24,16 @@ try {
     cargo test
     if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
-    Write-Host "4/4 Building release binary (cargo build --release)..." -ForegroundColor Cyan
-    cargo build --release
+    Write-Host "4/4 Building NSIS release installer (npx @tauri-apps/cli build --bundles nsis)..." -ForegroundColor Cyan
+    if (-not (Get-Command npx -ErrorAction SilentlyContinue)) {
+        Write-Host "Missing prerequisite: Node.js / npx is required to build the NSIS installer." -ForegroundColor Red
+        exit 1
+    }
+    npx @tauri-apps/cli build --bundles nsis
     if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
-    Write-Host "Release build succeeded." -ForegroundColor Green
+    $InstallerPath = Join-Path $TauriDir "target\release\bundle\nsis\AURELIS_0.1.0_x64-setup.exe"
+    Write-Host "Release build and NSIS installer succeeded: $InstallerPath" -ForegroundColor Green
 } finally {
     Pop-Location
 }

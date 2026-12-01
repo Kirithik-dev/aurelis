@@ -1,0 +1,74 @@
+name: Windows Release Build
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build-windows-nsis:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Install Rust stable (MSVC)
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: x86_64-pc-windows-msvc
+          components: rustfmt, clippy
+
+      - name: Cache Cargo dependencies
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/bin/
+            ~/.cargo/registry/index/
+            ~/.cargo/registry/cache/
+            ~/.cargo/git/db/
+            src-tauri/target/
+          key: ${{ runner.os }}-cargo-release-${{ hashFiles('src-tauri/Cargo.lock') }}
+
+      - name: Run frontend syntax and regression checks
+        run: node --experimental-vm-modules scripts/frontend-checks.mjs
+
+      - name: Check Rust formatting
+        working-directory: src-tauri
+        run: cargo fmt --check
+
+      - name: Run Clippy
+        working-directory: src-tauri
+        run: cargo clippy --all-targets -- -D warnings
+
+      - name: Run Rust tests
+        working-directory: src-tauri
+        run: cargo test
+
+      - name: Build NSIS installer
+        run: npx @tauri-apps/cli build --bundles nsis
+
+      - name: Verify NSIS installer artifact
+        shell: pwsh
+        run: |
+          $installer = "src-tauri/target/release/bundle/nsis/AURELIS_0.1.0_x64-setup.exe"
+          if (-not (Test-Path $installer)) {
+            Write-Error "Expected NSIS installer not found at $installer"
+            exit 1
+          }
+          $item = Get-Item $installer
+          if ($item.Length -le 0) {
+            Write-Error "NSIS installer at $installer is empty."
+            exit 1
+          }
+          Write-Host "Verified NSIS installer: $($item.FullName) ($($item.Length) bytes)"
+
+      - name: Upload NSIS installer artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: aurelis-windows-x64-nsis-installer
+          path: src-tauri/target/release/bundle/nsis/AURELIS_0.1.0_x64-setup.exe
+          if-no-files-found: error

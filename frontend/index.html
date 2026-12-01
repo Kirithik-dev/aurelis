@@ -1494,42 +1494,7 @@
     <!-- Playlist Context Menu -->
     <div id="playlist-context-menu" class="playlist-context-menu" role="menu" aria-label="Playlist actions" hidden></div>
 
-    <!-- Windows Uninstallation Farewell Modal Dialog -->
-    <div id="farewell-uninstall-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="farewell-title" hidden>
-      <div class="modal-card modal-card--compact">
-        <header class="modal-header">
-          <div>
-            <h2 id="farewell-title" class="modal-title">Before you go.</h2>
-            <p class="modal-subtitle">Every journey has its final track.</p>
-          </div>
-          <button id="btn-close-farewell-modal" type="button" class="btn btn--compact">Cancel</button>
-        </header>
-        <div class="delete-modal-body">
-          <p class="delete-modal-message">
-            Are you sure you want to uninstall AURELIS from this computer?
-          </p>
-          <p style="font-size:0.86rem;color:var(--text-secondary);line-height:1.6;font-style:italic;margin:4px 0 8px;">
-            "Thank you for letting AURELIS be part of your listening journey. Your music was always yours. Keep listening."
-          </p>
-          <label class="settings-toggle-row" style="margin-top:6px;cursor:pointer;background:rgba(255,255,255,0.03);">
-            <span>
-              <strong>Also remove AURELIS application data</strong>
-              <small class="settings-row-hint">Deletes cached album artwork, playback history, and local settings database.</small>
-            </span>
-            <input id="farewell-remove-app-data-checkbox" type="checkbox" />
-          </label>
-          <p class="delete-modal-warning" style="margin-top:8px;">
-            Your original music files and personal audio collections are strictly preserved and will never be moved, altered, or deleted.
-          </p>
-        </div>
-        <footer class="modal-footer">
-          <button id="btn-cancel-farewell" type="button" class="btn">Cancel</button>
-          <button id="btn-confirm-uninstall" type="button" class="btn btn--danger">Uninstall AURELIS</button>
-        </footer>
-      </div>
-    </div>
-
-    <!-- Full-Screen Branded Uninstall / Goodbye Experience -->
+    <!-- Full-Screen Branded Delete AURELIS / Application Data Reset Experience -->
     <section id="aurelis-uninstall-screen" class="aurelis-fullscreen-overlay" role="dialog" aria-modal="true" aria-labelledby="uninstall-screen-title" hidden>
       <div class="aurelis-fullscreen-card">
         <span class="aurelis-fullscreen-eyebrow">AURELIS</span>
@@ -1539,8 +1504,8 @@
         </p>
         <div class="aurelis-fullscreen-divider"></div>
         <p class="aurelis-fullscreen-note">
-          Deleting AURELIS data removes your local database, listener profile, preferences, AIR settings, playlists, and cached artwork.
-          <strong>Your original music files are never altered or deleted.</strong>
+          Deleting AURELIS data erases your local database, listener profile, preferences, playlists, cached artwork, and logs, then closes the app.
+          <strong>Your original music files will NOT be deleted, and AURELIS remains installed.</strong>
         </p>
         <div class="aurelis-fullscreen-actions">
           <button id="btn-uninstall-cancel" type="button" class="btn">Cancel</button>

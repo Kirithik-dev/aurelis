@@ -1,5 +1,5 @@
 use std::collections::HashMap;
-use std::path::{Component, Path, PathBuf};
+use std::path::PathBuf;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex};
 use std::thread::JoinHandle;
@@ -7,8 +7,7 @@ use std::thread::JoinHandle;
 use crate::database::Database;
 use crate::domain::{
     AlbumDetail, AlbumSummary, ArtistDetail, ArtistSummary, DeleteTracksResult, ImportCandidate,
-    ImportDecision, LibraryFolder, PopularTrackSummary, ScanSummary, TrackDeleteFailure,
-    TrackSummary,
+    ImportDecision, LibraryFolder, PopularTrackSummary, ScanSummary, TrackSummary,
 };
 use crate::errors::AppError;
 use crate::library::artwork::ArtworkCache;
@@ -119,48 +118,18 @@ impl LibraryService {
         self.repo.get_tracks_for_deletion(track_ids)
     }
 
-    /// Permanently deletes validated library tracks from disk and SQLite (plus orphan artwork).
-    /// If deleting a file from disk fails, its database row is preserved and reported in `failed`.
-    pub fn delete_validated_tracks(
-        &self,
-        targets: Vec<TrackDeleteCandidate>,
-    ) -> Result<DeleteTracksResult, AppError> {
-        let suppress_paths: Vec<PathBuf> = targets
-            .iter()
-            .map(|t| PathBuf::from(&t.file_path))
-            .collect();
-        if let Ok(guard) = self.watcher.lock() {
-            if let Some(watcher) = guard.as_ref() {
-                watcher.ignore_paths(&suppress_paths);
-            }
+    /// Non-destructively removes the given track IDs from the AURELIS database
+    /// and cleans up any unreferenced AURELIS-owned cached artwork files.
+    /// Original user audio files on disk are NEVER deleted or modified.
+    pub fn remove_tracks(&self, track_ids: &[String]) -> Result<DeleteTracksResult, AppError> {
+        let orphan_artwork = self.repo.delete_tracks_and_cleanup_artwork(track_ids)?;
+        for file_name in orphan_artwork {
+            self.artwork_cache.remove_file(&file_name);
         }
-
-        let mut deleted_ids = Vec::new();
-        let mut failed = Vec::new();
-
-        for target in targets {
-            match validate_and_delete_audio_file(&target.file_path) {
-                Ok(()) => deleted_ids.push(target.id),
-                Err(err) => failed.push(TrackDeleteFailure {
-                    track_id: target.id,
-                    title: target.title,
-                    file_path: target.file_path,
-                    error: err,
-                }),
-            }
-        }
-
-        if !deleted_ids.is_empty() {
-            let orphan_artwork = self.repo.delete_tracks_and_cleanup_artwork(&deleted_ids)?;
-            for file_name in orphan_artwork {
-                self.artwork_cache.remove_file(&file_name);
-            }
-            self.sync_watcher();
-        }
-
+        self.sync_watcher();
         Ok(DeleteTracksResult {
-            deleted_ids,
-            failed,
+            deleted_ids: track_ids.to_vec(),
+            failed: Vec::new(),
         })
     }
 
@@ -433,27 +402,6 @@ impl LibraryService {
     }
 }
 
-fn validate_and_delete_audio_file(raw_path: &str) -> Result<(), String> {
-    let trimmed = raw_path.trim();
-    if trimmed.is_empty() {
-        return Err("Track file path is empty.".into());
-    }
-    let path = Path::new(trimmed);
-    if path.components().any(|c| matches!(c, Component::ParentDir)) {
-        return Err("Refusing path containing directory traversal.".into());
-    }
-    if path.is_dir() {
-        return Err("Refusing to delete a directory.".into());
-    }
-    if !path.exists() {
-        return Ok(());
-    }
-    if !path.is_file() {
-        return Err("Target path is not a regular file.".into());
-    }
-    std::fs::remove_file(path).map_err(|err| format!("Failed to delete file: {err}"))
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -463,17 +411,19 @@ mod tests {
     use crate::library::scanner::run_scan;
 
     #[test]
-    fn delete_validated_tracks_removes_files_db_and_orphan_artwork_and_reports_failures() {
+    fn remove_tracks_preserves_original_audio_files_and_handles_db_errors_and_artwork() {
         let mut root = std::env::temp_dir();
-        root.push(format!("aurelis_delete_test_{}", std::process::id()));
+        root.push(format!("aurelis_stage3_test_{}", uuid::Uuid::new_v4()));
         let _ = std::fs::remove_dir_all(&root);
 
         let music_dir = root.join("music");
         std::fs::create_dir_all(&music_dir).unwrap();
-        let mp3_a = music_dir.join("DelA.mp3");
-        let mp3_b = music_dir.join("DelB.mp3");
+        let mp3_a = music_dir.join("KeepA.mp3");
+        let mp3_b = music_dir.join("KeepB.mp3");
         write_test_mp3(&mp3_a, 15);
         write_test_mp3(&mp3_b, 15);
+        let bytes_a = std::fs::read(&mp3_a).unwrap();
+        let bytes_b = std::fs::read(&mp3_b).unwrap();
 
         let paths = AppPaths::from_root_and_create(root.clone()).unwrap();
         let db = Database::open(&paths.db_path).unwrap();
@@ -506,22 +456,30 @@ mod tests {
         let all = service.list_tracks().unwrap();
         assert_eq!(all.len(), 2);
 
-        // Bulk delete registered tracks -> deletes files on disk and DB records.
-        let targets = service
-            .get_tracks_for_deletion(&[all[0].id.clone(), all[1].id.clone()])
-            .unwrap();
-        let res = service.delete_validated_tracks(targets).unwrap();
-        assert_eq!(res.deleted_ids.len(), 2);
+        // Test A: Single-track removal -> DB record gone, original MP3 & bytes intact.
+        service.remove_track(&all[0].id).unwrap();
+        assert_eq!(service.list_tracks().unwrap().len(), 1);
+        assert!(mp3_a.exists());
+        assert_eq!(std::fs::read(&mp3_a).unwrap(), bytes_a);
+
+        // Test B: Multiple-track removal -> DB records gone, original MP3s & bytes intact.
+        let res = service.remove_tracks(&[all[1].id.clone()]).unwrap();
+        assert_eq!(res.deleted_ids.len(), 1);
         assert!(res.failed.is_empty());
-        assert!(!mp3_a.exists());
-        assert!(!mp3_b.exists());
         assert!(service.list_tracks().unwrap().is_empty());
+        assert!(mp3_a.exists());
+        assert!(mp3_b.exists());
+        assert_eq!(std::fs::read(&mp3_b).unwrap(), bytes_b);
 
-        // Path validation rejects directory traversal and folders.
-        assert!(validate_and_delete_audio_file("../outside.mp3").is_err());
-        assert!(validate_and_delete_audio_file(&music_dir.display().to_string()).is_err());
+        // Test C: Database failure -> error returned, audio files untouched.
+        db.close_for_reset().unwrap();
+        assert!(matches!(
+            service.remove_tracks(&[all[0].id.clone()]),
+            Err(AppError::Database(_))
+        ));
+        assert!(mp3_a.exists());
+        assert!(mp3_b.exists());
 
-        db.shutdown();
         let _ = std::fs::remove_dir_all(&root);
     }
 }

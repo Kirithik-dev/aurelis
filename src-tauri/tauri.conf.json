@@ -28,9 +28,18 @@
   "bundle": {
     "active": true,
     "targets": ["nsis"],
+    "publisher": "AURELIS",
+    "shortDescription": "Private, local-first Windows desktop music player",
     "icon": [
       "icons/icon.png",
       "icons/icon.ico"
-    ]
+    ],
+    "windows": {
+      "nsis": {
+        "installMode": "currentUser",
+        "installerIcon": "icons/icon.ico",
+        "displayLanguageSelector": false
+      }
+    }
   }
 }
