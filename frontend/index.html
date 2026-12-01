@@ -1008,164 +1008,144 @@
           </header>
 
           <div class="settings-stack">
-            <!-- Preserved Core Preferences Card -->
-            <section id="settings-general-card" class="settings-card" aria-labelledby="settings-general-title">
-              <div class="settings-card-header">
-                <div>
-                  <h2 id="settings-general-title" class="settings-card-title">General &amp; Playback Preferences</h2>
-                  <p class="settings-card-subtitle">Existing local playback and interface behavior stored in SQLite.</p>
+            <!-- 1. General & Playback -->
+            <section id="settings-general-card" class="settings-card settings-section" data-section-id="general" aria-labelledby="settings-general-title">
+              <div class="settings-card-header settings-section-header" role="button" tabindex="0" aria-expanded="false" aria-controls="settings-general-body">
+                <div class="settings-header-left">
+                  <button type="button" class="air-accordion-chevron settings-section-chevron" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <path d="M6 9l6 6 6-6" stroke-linecap="round" stroke-linejoin="round" />
+                    </svg>
+                  </button>
+                  <div>
+                    <h2 id="settings-general-title" class="settings-card-title">General &amp; Playback</h2>
+                    <p class="settings-card-subtitle">Playback behavior and interface preferences.</p>
+                  </div>
                 </div>
               </div>
 
-              <div class="settings-control-list">
-                <label class="settings-toggle-row">
-                  <span>
-                    <strong>Reduced Motion</strong>
-                    <small class="settings-row-hint">Disables ambient particle, vinyl, and gesture guide animations.</small>
-                  </span>
-                  <input id="settings-reduced-motion-toggle" type="checkbox" />
-                </label>
+              <div id="settings-general-body" class="settings-section-body" hidden>
+                <div class="settings-control-list">
+                  <label class="settings-toggle-row">
+                    <span>
+                      <strong>Reduced Motion</strong>
+                      <small class="settings-row-hint">Disables ambient particles, vinyl spin, and motion effects.</small>
+                    </span>
+                    <input id="settings-reduced-motion-toggle" type="checkbox" />
+                  </label>
 
-                <label class="settings-toggle-row">
-                  <span>
-                    <strong>Scan Registered Folders on Startup</strong>
-                    <small class="settings-row-hint">Checks local music folders when AURELIS launches.</small>
-                  </span>
-                  <input id="settings-scan-startup-toggle" type="checkbox" />
-                </label>
-              </div>
-            </section>
-
-            <!-- Global Keyboard Controls & Hardware Media Keys Card -->
-            <section id="settings-shortcuts-card" class="settings-card" aria-labelledby="settings-shortcuts-title">
-              <div class="settings-card-header">
-                <div>
-                  <h2 id="settings-shortcuts-title" class="settings-card-title">Global Keyboard Controls</h2>
-                  <p class="settings-card-subtitle">Control playback across Windows even when AURELIS is minimized or running in the background.</p>
-                </div>
-              </div>
-
-              <div class="settings-control-list">
-                <label class="settings-toggle-row">
-                  <span>
-                    <strong>Enable Global Controls &amp; Hardware Media Keys</strong>
-                    <small class="settings-row-hint">Intercepts global shortcuts and keyboard hardware media keys (Play/Pause, Next, Prev, Volume).</small>
-                  </span>
-                  <input id="settings-global-shortcuts-toggle" type="checkbox" checked />
-                </label>
-
-                <div class="air-tuning-grid" style="margin-top:4px;">
-                  <div class="air-field-group">
-                    <span class="air-sub-label">Play / Pause</span>
-                    <div style="display:flex;align-items:center;gap:8px;">
-                      <kbd id="shortcut-display-play" class="settings-kbd" style="padding:4px 10px;font-size:0.8rem;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.14);border-radius:6px;color:var(--text-primary);">MediaPlayPause</kbd>
-                      <button id="btn-change-shortcut-play" type="button" class="btn btn--compact" data-action="playPause">Change</button>
-                    </div>
-                  </div>
-
-                  <div class="air-field-group">
-                    <span class="air-sub-label">Next Track</span>
-                    <div style="display:flex;align-items:center;gap:8px;">
-                      <kbd id="shortcut-display-next" class="settings-kbd" style="padding:4px 10px;font-size:0.8rem;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.14);border-radius:6px;color:var(--text-primary);">MediaNextTrack</kbd>
-                      <button id="btn-change-shortcut-next" type="button" class="btn btn--compact" data-action="nextTrack">Change</button>
-                    </div>
-                  </div>
-
-                  <div class="air-field-group">
-                    <span class="air-sub-label">Previous Track</span>
-                    <div style="display:flex;align-items:center;gap:8px;">
-                      <kbd id="shortcut-display-prev" class="settings-kbd" style="padding:4px 10px;font-size:0.8rem;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.14);border-radius:6px;color:var(--text-primary);">MediaPrevTrack</kbd>
-                      <button id="btn-change-shortcut-prev" type="button" class="btn btn--compact" data-action="prevTrack">Change</button>
-                    </div>
-                  </div>
-
-                  <div class="air-field-group">
-                    <span class="air-sub-label">Volume Up (+5%)</span>
-                    <div style="display:flex;align-items:center;gap:8px;">
-                      <kbd id="shortcut-display-volup" class="settings-kbd" style="padding:4px 10px;font-size:0.8rem;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.14);border-radius:6px;color:var(--text-primary);">VolumeUp</kbd>
-                      <button id="btn-change-shortcut-volup" type="button" class="btn btn--compact" data-action="volumeUp">Change</button>
-                    </div>
-                  </div>
-
-                  <div class="air-field-group">
-                    <span class="air-sub-label">Volume Down (-5%)</span>
-                    <div style="display:flex;align-items:center;gap:8px;">
-                      <kbd id="shortcut-display-voldown" class="settings-kbd" style="padding:4px 10px;font-size:0.8rem;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.14);border-radius:6px;color:var(--text-primary);">VolumeDown</kbd>
-                      <button id="btn-change-shortcut-voldown" type="button" class="btn btn--compact" data-action="volumeDown">Change</button>
-                    </div>
-                  </div>
-
-                  <div class="air-field-group">
-                    <span class="air-sub-label">Mute / Unmute</span>
-                    <div style="display:flex;align-items:center;gap:8px;">
-                      <kbd id="shortcut-display-mute" class="settings-kbd" style="padding:4px 10px;font-size:0.8rem;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.14);border-radius:6px;color:var(--text-primary);">VolumeMute</kbd>
-                      <button id="btn-change-shortcut-mute" type="button" class="btn btn--compact" data-action="mute">Change</button>
-                    </div>
-                  </div>
-                </div>
-
-                <div style="display:flex;align-items:center;justify-content:space-between;margin-top:8px;">
-                  <span id="shortcuts-conflict-warning" style="font-size:0.75rem;color:#f87171;" hidden></span>
-                  <button id="btn-reset-global-shortcuts" type="button" class="btn btn--compact">Reset Default Shortcuts</button>
+                  <label class="settings-toggle-row">
+                    <span>
+                      <strong>Scan Registered Folders on Startup</strong>
+                      <small class="settings-row-hint">Checks local music folders when AURELIS launches.</small>
+                    </span>
+                    <input id="settings-scan-startup-toggle" type="checkbox" />
+                  </label>
                 </div>
               </div>
             </section>
 
-            <!-- Application & Identity Settings Card -->
-            <section id="settings-application-card" class="settings-card" aria-labelledby="settings-application-title">
-              <div class="settings-card-header">
-                <div>
-                  <h2 id="settings-application-title" class="settings-card-title">Application &amp; Identity</h2>
-                  <p class="settings-card-subtitle">Manage your local profile identity, application metadata, and system uninstallation.</p>
+            <!-- 2. Global Keyboard Controls -->
+            <section id="settings-shortcuts-card" class="settings-card settings-section" data-section-id="shortcuts" aria-labelledby="settings-shortcuts-title">
+              <div class="settings-card-header settings-section-header" role="button" tabindex="0" aria-expanded="false" aria-controls="settings-shortcuts-body">
+                <div class="settings-header-left">
+                  <button type="button" class="air-accordion-chevron settings-section-chevron" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <path d="M6 9l6 6 6-6" stroke-linecap="round" stroke-linejoin="round" />
+                    </svg>
+                  </button>
+                  <div>
+                    <h2 id="settings-shortcuts-title" class="settings-card-title">Global Keyboard Controls</h2>
+                    <p class="settings-card-subtitle">System-wide playback shortcuts and media keys.</p>
+                  </div>
                 </div>
               </div>
 
-              <div class="settings-control-list">
-                <div class="settings-toggle-row" style="cursor:default;">
-                  <div style="flex:1;display:flex;flex-direction:column;gap:4px;">
-                    <strong>Listener Display Name</strong>
-                    <small class="settings-row-hint">Your local identity stored in SQLite. Used across personal playback sessions and playlists.</small>
-                    <div style="display:flex;align-items:center;gap:10px;margin-top:6px;max-width:380px;">
-                      <input id="settings-display-name-input" type="text" class="playlist-text-input" placeholder="Your name (e.g. Kirithik)" maxlength="64" />
-                      <button id="btn-save-display-name" type="button" class="btn btn--compact">Save</button>
+              <div id="settings-shortcuts-body" class="settings-section-body" hidden>
+                <div class="settings-control-list">
+                  <label class="settings-toggle-row">
+                    <span>
+                      <strong>Enable Global Controls &amp; Media Keys</strong>
+                      <small class="settings-row-hint">Intercepts global shortcuts even when AURELIS is in the background.</small>
+                    </span>
+                    <input id="settings-global-shortcuts-toggle" type="checkbox" checked />
+                  </label>
+
+                  <div class="settings-shortcut-grid">
+                    <div class="settings-shortcut-row">
+                      <span class="settings-shortcut-action">Play / Pause</span>
+                      <div class="settings-shortcut-actions">
+                        <kbd id="shortcut-display-play" class="settings-kbd">MediaPlayPause</kbd>
+                        <button id="btn-change-shortcut-play" type="button" class="btn btn--compact" data-action="playPause">Change</button>
+                      </div>
+                    </div>
+
+                    <div class="settings-shortcut-row">
+                      <span class="settings-shortcut-action">Next Track</span>
+                      <div class="settings-shortcut-actions">
+                        <kbd id="shortcut-display-next" class="settings-kbd">MediaNextTrack</kbd>
+                        <button id="btn-change-shortcut-next" type="button" class="btn btn--compact" data-action="nextTrack">Change</button>
+                      </div>
+                    </div>
+
+                    <div class="settings-shortcut-row">
+                      <span class="settings-shortcut-action">Previous Track</span>
+                      <div class="settings-shortcut-actions">
+                        <kbd id="shortcut-display-prev" class="settings-kbd">MediaPrevTrack</kbd>
+                        <button id="btn-change-shortcut-prev" type="button" class="btn btn--compact" data-action="prevTrack">Change</button>
+                      </div>
+                    </div>
+
+                    <div class="settings-shortcut-row">
+                      <span class="settings-shortcut-action">Volume Up (+5%)</span>
+                      <div class="settings-shortcut-actions">
+                        <kbd id="shortcut-display-volup" class="settings-kbd">VolumeUp</kbd>
+                        <button id="btn-change-shortcut-volup" type="button" class="btn btn--compact" data-action="volumeUp">Change</button>
+                      </div>
+                    </div>
+
+                    <div class="settings-shortcut-row">
+                      <span class="settings-shortcut-action">Volume Down (-5%)</span>
+                      <div class="settings-shortcut-actions">
+                        <kbd id="shortcut-display-voldown" class="settings-kbd">VolumeDown</kbd>
+                        <button id="btn-change-shortcut-voldown" type="button" class="btn btn--compact" data-action="volumeDown">Change</button>
+                      </div>
+                    </div>
+
+                    <div class="settings-shortcut-row">
+                      <span class="settings-shortcut-action">Mute / Unmute</span>
+                      <div class="settings-shortcut-actions">
+                        <kbd id="shortcut-display-mute" class="settings-kbd">VolumeMute</kbd>
+                        <button id="btn-change-shortcut-mute" type="button" class="btn btn--compact" data-action="mute">Change</button>
+                      </div>
                     </div>
                   </div>
-                </div>
 
-                <div class="settings-toggle-row" style="cursor:default;">
-                  <div style="display:flex;flex-direction:column;gap:4px;">
-                    <strong>Installed Version &amp; Platform</strong>
-                    <small class="settings-row-hint" id="app-metadata-info">AURELIS v0.1.0 · Milestone 7 — Desktop Application &amp; Global Controls</small>
+                  <div class="settings-shortcut-footer">
+                    <span id="shortcuts-conflict-warning" class="settings-warning-text" hidden></span>
+                    <button id="btn-reset-global-shortcuts" type="button" class="btn btn--compact">Reset Default Shortcuts</button>
                   </div>
-                  <span class="dock-status-pill dock-status-pill--live">Verified</span>
-                </div>
-
-                <div class="settings-toggle-row" style="cursor:default;border-color:rgba(185,62,54,0.35);background:rgba(185,62,54,0.06);">
-                  <div style="display:flex;flex-direction:column;gap:4px;">
-                    <strong style="color:#ffb4ae;">Uninstall AURELIS</strong>
-                    <small class="settings-row-hint">Remove AURELIS from this computer. Your original music files are never altered or deleted.</small>
-                  </div>
-                  <button id="btn-uninstall-aurelis" type="button" class="btn btn--danger btn--compact">Uninstall AURELIS</button>
                 </div>
               </div>
             </section>
 
-            <!-- AURELIS AIR Settings: Single Expandable Accordion Card -->
-            <section id="settings-air-card" class="settings-card settings-card--air" aria-labelledby="settings-air-title">
-              <div class="settings-card-header air-accordion-header" id="air-card-toggle" role="button" tabindex="0" aria-expanded="false" aria-controls="air-card-body">
-                <div class="air-header-left">
-                  <div class="settings-title-row">
-                    <button type="button" id="btn-air-accordion-chevron" class="air-accordion-chevron" aria-hidden="true">
-                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <path d="M6 9l6 6 6-6" stroke-linecap="round" stroke-linejoin="round" />
-                      </svg>
-                    </button>
-                    <h2 id="settings-air-title" class="settings-card-title">AURELIS AIR</h2>
-                    <span id="air-engine-status-badge" class="dock-status-pill">Disabled</span>
+            <!-- 3. AURELIS AIR (Experimental) -->
+            <section id="settings-air-card" class="settings-card settings-section settings-card--air" data-section-id="air" aria-labelledby="settings-air-title">
+              <div class="settings-card-header settings-section-header air-accordion-header" id="air-card-toggle" role="button" tabindex="0" aria-expanded="false" aria-controls="air-card-body">
+                <div class="settings-header-left">
+                  <button type="button" id="btn-air-accordion-chevron" class="air-accordion-chevron settings-section-chevron" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <path d="M6 9l6 6 6-6" stroke-linecap="round" stroke-linejoin="round" />
+                    </svg>
+                  </button>
+                  <div>
+                    <div class="settings-title-row">
+                      <h2 id="settings-air-title" class="settings-card-title">AURELIS AIR</h2>
+                      <span class="air-experimental-pill">AIR · EXPERIMENTAL</span>
+                      <span id="air-engine-status-badge" class="dock-status-pill" hidden>Disabled</span>
+                    </div>
+                    <p class="settings-card-subtitle">Touchless volume control.</p>
                   </div>
-                  <p class="settings-card-subtitle">
-                    Touchless volume control via local webcam or wireless phone camera. Push-to-detect shortcut: Left Ctrl.
-                  </p>
                 </div>
 
                 <div class="air-header-right" onclick="event.stopPropagation();">
@@ -1176,109 +1156,146 @@
                 </div>
               </div>
 
-              <!-- Collapsible Content Body -->
-              <div id="air-card-body" class="air-card-collapsible-body" hidden>
-                <div id="air-camera-notice" class="air-notice-banner" role="status">
-                  Camera permission is never requested until you explicitly enable AURELIS AIR or start camera setup.
-                </div>
+              <div id="air-card-body" class="air-card-collapsible-body settings-section-body" hidden>
+                <!-- A. Activation -->
+                <div class="air-group">
+                  <h3 class="air-group-title">Activation</h3>
+                  <div class="air-activation-row">
+                    <div class="air-activation-shortcut">
+                      <span class="air-sub-label">Activation Shortcut</span>
+                      <div class="settings-shortcut-actions">
+                        <kbd id="air-shortcut-display" class="settings-kbd">Left Ctrl</kbd>
+                        <button id="btn-air-change-shortcut" type="button" class="btn btn--compact">Change</button>
+                        <button id="btn-air-reset-shortcut" type="button" class="btn btn--compact">Reset</button>
+                      </div>
+                      <span id="air-shortcut-conflict-warning" class="settings-warning-text" hidden></span>
+                    </div>
 
-                <!-- Camera Mode Selection -->
-                <div class="air-mode-bar" role="group" aria-label="AURELIS AIR camera mode">
-                  <span class="air-sub-label">Camera Mode</span>
-                  <div class="air-mode-tabs">
-                    <button id="air-mode-webcam" type="button" class="air-mode-tab is-active" data-air-mode="webcam" aria-pressed="true">
-                      Webcam Mode
-                    </button>
-                    <button id="air-mode-phone" type="button" class="air-mode-tab" data-air-mode="phone" aria-pressed="false">
-                      Phone Mode (Wi-Fi HTTPS)
-                    </button>
+                    <div class="air-live-status-box" aria-live="polite">
+                      <span id="air-live-indicator-badge" class="air-live-badge air-live-badge--inactive">INACTIVE</span>
+                      <div class="air-live-status-copy">
+                        <strong id="air-live-indicator-text">Inactive</strong>
+                        <small id="air-live-indicator-sub">Waiting for shortcut.</small>
+                      </div>
+                    </div>
                   </div>
                 </div>
 
-                <!-- Live Webcam Runtime & Status Controls -->
-                <div id="air-webcam-controls" class="air-runtime-panel">
-                  <!-- Offscreen video/canvas for MediaPipe hand tracking (not display:none so video frames decode) -->
-                  <div class="air-offscreen-video" aria-hidden="true">
-                    <video id="air-webcam-video" playsinline muted></video>
-                    <canvas id="air-webcam-canvas" width="320" height="240"></canvas>
+                <!-- B. Camera -->
+                <div class="air-group">
+                  <h3 class="air-group-title">Camera</h3>
+                  <div class="air-mode-bar" role="group" aria-label="AURELIS AIR camera mode">
+                    <span class="air-sub-label">Camera Mode</span>
+                    <div class="air-mode-tabs">
+                      <button id="air-mode-webcam" type="button" class="air-mode-tab is-active" data-air-mode="webcam" aria-pressed="true">
+                        Webcam Mode
+                      </button>
+                      <button id="air-mode-phone" type="button" class="air-mode-tab" data-air-mode="phone" aria-pressed="false">
+                        Phone Mode (Wi-Fi HTTPS)
+                      </button>
+                    </div>
                   </div>
 
-                  <div class="air-runtime-toolbar">
-                    <label class="air-field-group">
-                      <span class="air-sub-label">Webcam Device</span>
-                      <select id="air-webcam-device-select" class="import-select" aria-label="Select webcam device">
-                        <option value="">System Default Camera</option>
-                      </select>
+                  <div id="air-webcam-controls" class="air-runtime-panel">
+                    <div class="air-offscreen-video" aria-hidden="true">
+                      <video id="air-webcam-video" playsinline muted></video>
+                      <canvas id="air-webcam-canvas" width="320" height="240"></canvas>
+                    </div>
+
+                    <div class="air-runtime-toolbar">
+                      <label class="air-field-group">
+                        <span class="air-sub-label">Webcam Device</span>
+                        <select id="air-webcam-device-select" class="import-select" aria-label="Select webcam device">
+                          <option value="">System Default Camera</option>
+                        </select>
+                      </label>
+                      <button id="btn-air-calibrate" type="button" class="btn btn--compact">Calibrate Neutral Pose</button>
+                    </div>
+                  </div>
+
+                  <div id="air-phone-controls" class="air-runtime-panel" hidden>
+                    <div class="air-runtime-toolbar">
+                      <button id="btn-air-phone-pair" type="button" class="btn btn--primary">Generate Pairing QR</button>
+                      <button id="btn-air-phone-reconnect" type="button" class="btn" hidden>Reconnect Listener</button>
+                      <button id="btn-air-phone-disconnect" type="button" class="btn btn--compact" hidden>Disconnect</button>
+                      <button id="btn-air-phone-forget" type="button" class="btn btn--danger btn--compact" hidden>Forget Device</button>
+                    </div>
+
+                    <div id="air-phone-paired-card" class="air-info-block" hidden>
+                      <h4>Paired Phone Device</h4>
+                      <p id="air-phone-paired-info" style="margin:0;"></p>
+                    </div>
+
+                    <div id="air-qr-wrap" class="air-qr-wrap" hidden>
+                      <div id="air-qr-container" class="air-qr-svg"></div>
+                      <div class="air-qr-details">
+                        <h4 style="margin:0 0 6px;color:var(--text-primary);">Scan with Phone on Same Wi-Fi</h4>
+                        <p id="air-qr-meta" class="settings-card-subtitle"></p>
+                        <p class="settings-row-hint" style="margin-top:6px;">
+                          Pairing URL: <code id="air-pairing-url"></code>
+                        </p>
+                        <p class="settings-row-hint" style="margin-top:4px;">
+                          Certificate setup page: <code id="air-ca-url"></code>
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- C. Gesture -->
+                <div class="air-group">
+                  <h3 class="air-group-title">Gesture</h3>
+                  <div class="air-gesture-row">
+                    <label class="air-field-group" style="flex:1;">
+                      <span class="air-sub-label">Sensitivity: <strong id="air-sensitivity-value">60%</strong></span>
+                      <input id="air-sensitivity-slider" class="aurelis-slider" type="range" min="0.1" max="1.0" step="0.05" value="0.6" />
                     </label>
-                    <button id="btn-air-calibrate" type="button" class="btn btn--compact">Calibrate Neutral Pose</button>
                   </div>
+                  <p class="settings-row-hint">Pinch thumb and index finger together, then move vertically to adjust master volume.</p>
+                </div>
+              </div>
+            </section>
 
-                  <!-- Compact Status Information -->
-                  <div class="air-telemetry-box air-telemetry-box--compact">
-                    <div class="air-telemetry-row"><span>Camera Status</span><strong id="air-tel-camera">Idle</strong></div>
-                    <div class="air-telemetry-row"><span>Selected Device</span><strong id="air-tel-device">System Default Camera</strong></div>
-                    <div class="air-telemetry-row"><span>Hand Detection</span><strong id="air-tel-hand">Standby</strong></div>
-                    <div class="air-telemetry-row"><span>AIR Activation Shortcut</span><strong id="air-tel-shortcut">Left Ctrl (Hold to Detect)</strong></div>
-                    <div class="air-telemetry-row"><span>Calibration</span><strong id="air-calibration-status">Default</strong></div>
+            <!-- 4. Application & Identity -->
+            <section id="settings-application-card" class="settings-card settings-section" data-section-id="application" aria-labelledby="settings-application-title">
+              <div class="settings-card-header settings-section-header" role="button" tabindex="0" aria-expanded="false" aria-controls="settings-application-body">
+                <div class="settings-header-left">
+                  <button type="button" class="air-accordion-chevron settings-section-chevron" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <path d="M6 9l6 6 6-6" stroke-linecap="round" stroke-linejoin="round" />
+                    </svg>
+                  </button>
+                  <div>
+                    <h2 id="settings-application-title" class="settings-card-title">Application &amp; Identity</h2>
+                    <p class="settings-card-subtitle">Listener profile, version info, and uninstallation.</p>
                   </div>
                 </div>
+              </div>
 
-                <!-- Live Wireless Phone Pairing Controls -->
-                <div id="air-phone-controls" class="air-runtime-panel" hidden>
-                  <div class="air-runtime-toolbar">
-                    <button id="btn-air-phone-pair" type="button" class="btn btn--primary">Generate Pairing QR</button>
-                    <button id="btn-air-phone-reconnect" type="button" class="btn" hidden>Reconnect Listener</button>
-                    <button id="btn-air-phone-disconnect" type="button" class="btn btn--compact" hidden>Disconnect</button>
-                    <button id="btn-air-phone-forget" type="button" class="btn btn--danger btn--compact" hidden>Forget Device</button>
-                  </div>
-
-                  <div id="air-phone-paired-card" class="air-info-block" hidden>
-                    <h4>Paired Phone Device</h4>
-                    <p id="air-phone-paired-info" style="margin:0;"></p>
-                  </div>
-
-                  <div id="air-qr-wrap" class="air-qr-wrap" hidden>
-                    <div id="air-qr-container" class="air-qr-svg"></div>
-                    <div class="air-qr-details">
-                      <h4 style="margin:0 0 6px;color:var(--text-primary);">Scan with Phone on Same Wi-Fi</h4>
-                      <p id="air-qr-meta" class="settings-card-subtitle"></p>
-                      <p class="settings-row-hint" style="margin-top:6px;">
-                        Pairing URL: <code id="air-pairing-url"></code>
-                      </p>
-                      <p class="settings-row-hint" style="margin-top:4px;">
-                        Certificate setup page (if phone browser asks to trust CA): <code id="air-ca-url"></code>
-                      </p>
+              <div id="settings-application-body" class="settings-section-body" hidden>
+                <div class="settings-control-list">
+                  <div class="settings-identity-row">
+                    <label for="settings-display-name-input" class="settings-identity-label">
+                      <strong>Listener Display Name</strong>
+                      <small class="settings-row-hint">Used for greetings and local sessions.</small>
+                    </label>
+                    <div class="settings-identity-actions">
+                      <input id="settings-display-name-input" type="text" class="playlist-text-input" placeholder="Your name (e.g. Kirithik)" maxlength="64" />
+                      <button id="btn-save-display-name" type="button" class="btn btn--compact">Save</button>
                     </div>
                   </div>
-                </div>
 
-                <!-- Sensitivity Tuning & Push-to-Detect Shortcut -->
-                <div id="air-tuning-bar" class="air-tuning-grid">
-                  <label class="air-field-group">
-                    <span class="air-sub-label">Sensitivity: <strong id="air-sensitivity-value">60%</strong></span>
-                    <input id="air-sensitivity-slider" class="aurelis-slider" type="range" min="0.1" max="1.0" step="0.05" value="0.6" />
-                  </label>
-                  <div class="air-field-group">
-                    <span class="air-sub-label">Push-to-Detect Shortcut</span>
-                    <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-                      <kbd id="air-shortcut-display" class="settings-kbd" style="padding:4px 10px;font-size:0.8rem;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.14);border-radius:6px;color:var(--text-primary);letter-spacing:0.04em;">Left Ctrl</kbd>
-                      <button id="btn-air-change-shortcut" type="button" class="btn btn--compact">Change Shortcut</button>
-                      <button id="btn-air-reset-shortcut" type="button" class="btn btn--compact">Reset Default</button>
-                    </div>
-                    <span id="air-shortcut-conflict-warning" style="font-size:0.75rem;color:#f87171;margin-top:2px;" hidden></span>
-                    <span class="settings-row-hint" style="font-size:0.73rem;color:var(--text-secondary);margin-top:2px;">Hold this key to activate hand detection. Release to return to standby.</span>
+                  <div class="settings-meta-row">
+                    <span class="settings-row-hint" id="app-metadata-info">AURELIS v0.1.0 · Desktop Application</span>
+                    <span class="dock-status-pill dock-status-pill--live">Verified</span>
                   </div>
-                </div>
 
-                <!-- Simplified Gesture Guide in Single Card -->
-                <div class="air-howto-box">
-                  <div class="air-howto-header">
+                  <div class="settings-uninstall-row">
                     <div>
-                      <h3 class="air-howto-title">Gesture Controls</h3>
-                      <p class="air-howto-copy">
-                        Pinch thumb &amp; index finger together, then move hand upward to increase volume or downward to decrease volume.
-                      </p>
+                      <strong style="color:#ffb4ae;">Uninstall AURELIS</strong>
+                      <small class="settings-row-hint">Your original music files are never altered or deleted.</small>
                     </div>
+                    <button id="btn-uninstall-aurelis" type="button" class="btn btn--danger btn--compact">Uninstall AURELIS</button>
                   </div>
                 </div>
               </div>
@@ -1639,37 +1656,52 @@
       </div>
     </div>
 
-    <!-- First Launch Onboarding Identity Modal -->
-    <div id="first-launch-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="first-launch-title" hidden>
-      <div class="modal-card modal-card--compact" style="border: 1px solid rgba(232, 176, 136, 0.28); box-shadow: 0 24px 64px rgba(0,0,0,0.7), 0 0 40px rgba(232, 176, 136, 0.08);">
-        <header class="modal-header">
-          <div>
-            <span class="hero-eyebrow" style="color:var(--accent-primary);letter-spacing:0.18em;font-size:0.7rem;">WELCOME TO AURELIS</span>
-            <h2 id="first-launch-title" class="modal-title" style="margin-top:4px;">Your Personal Listening Space</h2>
-            <p class="modal-subtitle">What should we call you as you explore your music?</p>
-          </div>
-        </header>
-        <div class="delete-modal-body">
-          <p style="font-size:0.88rem;color:var(--text-secondary);line-height:1.6;margin-bottom:12px;">
-            AURELIS is a private, local-first listening experience. Your name is stored securely in your local database to personalize your greetings and sessions.
-          </p>
-          <label for="first-launch-name-input" class="playlist-field-label" style="font-size:0.8rem;text-transform:uppercase;letter-spacing:0.06em;color:var(--text-muted);">Preferred Name</label>
+    <!-- Full-Screen Branded Uninstall / Goodbye Experience -->
+    <section id="aurelis-uninstall-screen" class="aurelis-fullscreen-overlay" role="dialog" aria-modal="true" aria-labelledby="uninstall-screen-title" hidden>
+      <div class="aurelis-fullscreen-card">
+        <span class="aurelis-fullscreen-eyebrow">AURELIS</span>
+        <h1 id="uninstall-screen-title" class="aurelis-fullscreen-heading">Before you go.</h1>
+        <p class="aurelis-fullscreen-copy">
+          Thank you for letting AURELIS be part of your listening journey. Your music was always yours. Keep listening.
+        </p>
+        <div class="aurelis-fullscreen-divider"></div>
+        <p class="aurelis-fullscreen-note">
+          Deleting AURELIS data removes your local database, listener profile, preferences, AIR settings, playlists, and cached artwork.
+          <strong>Your original music files are never altered or deleted.</strong>
+        </p>
+        <div class="aurelis-fullscreen-actions">
+          <button id="btn-uninstall-cancel" type="button" class="btn">Cancel</button>
+          <button id="btn-uninstall-delete" type="button" class="btn btn--danger">Delete AURELIS</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Full-Screen First-Launch Welcome Experience -->
+    <section id="aurelis-welcome-screen" class="aurelis-fullscreen-overlay" role="dialog" aria-modal="true" aria-labelledby="welcome-screen-title" hidden>
+      <div class="aurelis-fullscreen-card">
+        <span class="aurelis-fullscreen-eyebrow">AURELIS</span>
+        <h1 id="welcome-screen-title" class="aurelis-fullscreen-heading">Hi, mate.</h1>
+        <p class="aurelis-fullscreen-copy">
+          Welcome to your private, local-first listening space. Settle in and make it yours.
+        </p>
+        <div class="aurelis-fullscreen-divider"></div>
+        <div class="aurelis-welcome-field">
+          <label for="first-launch-name-input" class="aurelis-welcome-prompt">What shall we call you?</label>
           <input
             id="first-launch-name-input"
-            class="playlist-text-input"
+            class="aurelis-welcome-input"
             type="text"
             maxlength="40"
-            placeholder="e.g. Kirithik or Listener"
+            placeholder="Enter your name"
             autocomplete="name"
-            style="margin-top:6px;width:100%;font-size:0.96rem;padding:10px 14px;"
           />
+          <p id="welcome-name-error" class="settings-warning-text" hidden>Please enter a valid display name to continue.</p>
         </div>
-        <footer class="modal-footer" style="display:flex;justify-content:flex-end;gap:10px;">
-          <button id="btn-first-launch-skip" type="button" class="btn btn--compact" style="opacity:0.8;">Skip for Now</button>
-          <button id="btn-first-launch-confirm" type="button" class="btn btn--primary btn--compact" style="padding:8px 20px;">Begin Listening</button>
-        </footer>
+        <div class="aurelis-fullscreen-actions">
+          <button id="btn-first-launch-confirm" type="button" class="btn btn--primary" disabled>Begin Listening</button>
+        </div>
       </div>
-    </div>
+    </section>
 
     <script type="module" src="src/app.js"></script>
   </body>

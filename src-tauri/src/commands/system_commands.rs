@@ -148,3 +148,17 @@ pub fn system_uninstall_app(
     app.exit(0);
     Ok(())
 }
+
+/// Resets AURELIS-managed application data (settings, cache, logs, database)
+/// without exiting the application and without touching original user music files.
+#[tauri::command]
+pub fn system_reset_app_data(state: State<'_, AppState>) -> Result<(), AppError> {
+    let _ = state.settings_service.reset_settings();
+    let root = &state.app_paths.root_dir;
+    if root.exists() {
+        let _ = std::fs::remove_dir_all(&state.app_paths.artwork_cache_dir);
+        let _ = std::fs::remove_dir_all(&state.app_paths.logs_dir);
+        let _ = std::fs::remove_file(&state.app_paths.db_path);
+    }
+    Ok(())
+}

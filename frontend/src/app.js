@@ -84,6 +84,7 @@ import {
   settingsGet,
   settingsUpdate,
   systemGetUserGreeting,
+  systemResetAppData,
   systemUninstallApp,
   getAppInfo,
   airGetDiagnostics,
@@ -632,6 +633,7 @@ async function initApp() {
   const DOCK_STEP_PX = 66; // 50px icon + 16px gap
   let isRecordingShortcut = false;
   let isShortcutDetectionActive = false;
+  let airSessionGen = 0;
   let visualizerRafId = null;
   let visualizerMode = "waveform"; // "waveform" | "spectrum" | "bars"
   const artworkCache = new Map();
@@ -2176,8 +2178,76 @@ async function initApp() {
     }
   }
 
+  function updateAirLiveIndicator(status) {
+    const badgeEl = document.getElementById("air-live-indicator-badge");
+    const textEl = document.getElementById("air-live-indicator-text");
+    const subEl = document.getElementById("air-live-indicator-sub");
+    if (!badgeEl || !textEl || !subEl) return;
+
+    badgeEl.classList.remove(
+      "air-live-badge--inactive",
+      "air-live-badge--starting",
+      "air-live-badge--active",
+      "air-live-badge--error",
+    );
+
+    if (!status?.active) {
+      badgeEl.classList.add("air-live-badge--inactive");
+      badgeEl.textContent = "INACTIVE";
+      textEl.textContent = "Inactive";
+      subEl.textContent = "AIR is disabled.";
+      return;
+    }
+
+    if (status.cameraStatus === "denied") {
+      badgeEl.classList.add("air-live-badge--error");
+      badgeEl.textContent = "DENIED";
+      textEl.textContent = "Camera Permission Denied";
+      subEl.textContent = status.cameraError || "Allow webcam access in Windows settings.";
+      return;
+    }
+
+    if (status.cameraStatus === "error") {
+      badgeEl.classList.add("air-live-badge--error");
+      badgeEl.textContent = "UNAVAILABLE";
+      textEl.textContent = "Camera Unavailable";
+      subEl.textContent = status.cameraError || "Unable to open webcam stream.";
+      return;
+    }
+
+    if (isShortcutDetectionActive) {
+      if (status.activeMode === "phone") {
+        badgeEl.classList.add("air-live-badge--active");
+        badgeEl.textContent = "ACTIVE";
+        textEl.textContent = "Active";
+        subEl.textContent = "Phone detection session is running.";
+        return;
+      }
+      const isStreamLive = Boolean(webcamTracker.running && airWebcamVideo && airWebcamVideo.readyState >= 2);
+      if (isStreamLive) {
+        badgeEl.classList.add("air-live-badge--active");
+        badgeEl.textContent = "ACTIVE";
+        textEl.textContent = "Active";
+        subEl.textContent = "Detection session is running.";
+      } else {
+        badgeEl.classList.add("air-live-badge--starting");
+        badgeEl.textContent = "STARTING";
+        textEl.textContent = "Starting Camera";
+        subEl.textContent = "Initializing camera stream...";
+      }
+      return;
+    }
+
+    const shortcutLabel = getAirSettings().activationShortcut;
+    badgeEl.classList.add("air-live-badge--inactive");
+    badgeEl.textContent = "INACTIVE";
+    textEl.textContent = "Inactive";
+    subEl.textContent = `Waiting for ${shortcutLabel}.`;
+  }
+
   function renderAirTelemetry(status) {
     if (!status) return;
+    updateAirLiveIndicator(status);
     const camMap = {
       disabled: "Disabled",
       idle: "Idle",
@@ -2269,31 +2339,40 @@ async function initApp() {
     }, 1000);
   }
 
-  function syncWebcamLifecycle(status) {
-    airWebcamTransition = airWebcamTransition
-      .catch(() => { })
-      .then(async () => {
-        // Push-to-detect requirement: Only capture camera while shortcut key is actively held
-        const isAirActive = Boolean(status?.active || airRuntimeStatus?.active);
-        const mode = status?.activeMode || airRuntimeStatus?.activeMode || "webcam";
-        const shouldRunWebcam = Boolean(
-          isAirActive &&
-          mode === "webcam" &&
-          isShortcutDetectionActive
-        );
-        if (!shouldRunWebcam) {
-          if (webcamActiveSession || webcamTracker.running) {
-            webcamTracker.stop();
-          }
-          webcamActiveSession = false;
-          activeWebcamId = "";
-          latestRawLandmarks = null;
+  function syncWebcamLifecycle(status, expectedSession = airSessionGen) {
+    const isAirActive = Boolean(status?.active || airRuntimeStatus?.active);
+    const mode = status?.activeMode || airRuntimeStatus?.activeMode || "webcam";
+    const shouldRunWebcam = Boolean(
+      isAirActive &&
+      mode === "webcam" &&
+      isShortcutDetectionActive &&
+      expectedSession === airSessionGen
+    );
+
+    if (!shouldRunWebcam) {
+      if (webcamActiveSession || webcamTracker.running) {
+        webcamTracker.stop();
+      }
+      webcamActiveSession = false;
+      activeWebcamId = "";
+      latestRawLandmarks = null;
+      airWebcamTransition = airWebcamTransition
+        .catch(() => {})
+        .then(async () => {
           if (isAirActive && mode === "webcam" && (status?.cameraStatus === "detecting" || airRuntimeStatus?.cameraStatus === "detecting")) {
             try {
               const readyStatus = await airSetWebcamStatus("ready", null);
               applyAirRuntimeStatus(readyStatus, { skipLifecycle: true });
             } catch { }
           }
+        });
+      return airWebcamTransition;
+    }
+
+    airWebcamTransition = airWebcamTransition
+      .catch(() => { })
+      .then(async () => {
+        if (!isShortcutDetectionActive || expectedSession !== airSessionGen) {
           return;
         }
 
@@ -2308,14 +2387,23 @@ async function initApp() {
           const detectingStatus = await airSetWebcamStatus("detecting", null);
           applyAirRuntimeStatus(detectingStatus, { skipLifecycle: true });
 
+          if (!isShortcutDetectionActive || expectedSession !== airSessionGen) {
+            webcamTracker.stop();
+            webcamActiveSession = false;
+            activeWebcamId = "";
+            return;
+          }
+
           await webcamTracker.start({
             videoEl: airWebcamVideo,
             canvasEl: airWebcamCanvas,
             deviceId: wantedDeviceId || null,
+            sessionId: expectedSession,
+            isSessionValid: () => isShortcutDetectionActive && expectedSession === airSessionGen,
             onFrameLandmarks: async ({ landmarks, confidence, timestampMs }) => {
               if (!airRuntimeStatus?.active || airRuntimeStatus?.activeMode !== "webcam") return;
-              // Only process frames when push-to-detect shortcut is actively held
-              if (!isShortcutDetectionActive) return;
+              // Only process frames when push-to-detect shortcut session is actively held
+              if (!isShortcutDetectionActive || expectedSession !== airSessionGen) return;
               latestRawLandmarks = landmarks;
               try {
                 const updated = await airProcessWebcamLandmarks({
@@ -2324,10 +2412,11 @@ async function initApp() {
                   timestampMs,
                   currentVolume: currentSnapshot?.volume ?? 0.85,
                 });
+                if (!isShortcutDetectionActive || expectedSession !== airSessionGen) return;
                 airRuntimeStatus = updated;
                 renderAirTelemetry(updated);
               } catch {
-                // Transient frame IPC error; continue tracking cleanly.
+                // Transient frame IPC error or session ended; ignore cleanly.
               }
             },
             onCameraProblem: async (msg) => {
@@ -2345,6 +2434,9 @@ async function initApp() {
               refreshWebcamDeviceList();
             },
           });
+          if (isShortcutDetectionActive && expectedSession === airSessionGen) {
+            updateAirLiveIndicator(airRuntimeStatus);
+          }
         } catch (err) {
           webcamActiveSession = false;
           activeWebcamId = "";
@@ -7514,29 +7606,37 @@ async function initApp() {
     );
   });
 
-  // Expandable Accordion Card Toggle
-  function initAirAccordion() {
-    const isExpanded = localStorage.getItem("aurelis_air_card_expanded") === "true";
-    if (airCardBody) {
-      airCardBody.hidden = !isExpanded;
-    }
-    if (settingsAirCard) {
-      settingsAirCard.classList.toggle("is-expanded", isExpanded);
-    }
-    if (airCardToggle) {
-      airCardToggle.setAttribute("aria-expanded", String(isExpanded));
+  // Collapsible Settings Sections
+  function initSettingsSections() {
+    const sections = document.querySelectorAll(".settings-section[data-section-id]");
+    for (const section of sections) {
+      const id = section.dataset.sectionId;
+      const header = section.querySelector(".settings-section-header");
+      const body = section.querySelector(".settings-section-body");
+      if (!header || !body) continue;
+
+      body.hidden = true;
+      section.classList.remove("is-expanded");
+      header.setAttribute("aria-expanded", "false");
+
+      const toggleSection = () => {
+        const willExpand = Boolean(body.hidden);
+        body.hidden = !willExpand;
+        section.classList.toggle("is-expanded", willExpand);
+        header.setAttribute("aria-expanded", String(willExpand));
+      };
+
+      header.addEventListener("click", toggleSection);
+      header.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          toggleSection();
+        }
+      });
     }
   }
 
-  airCardToggle?.addEventListener("click", () => {
-    const willExpand = Boolean(airCardBody?.hidden);
-    if (airCardBody) airCardBody.hidden = !willExpand;
-    if (settingsAirCard) settingsAirCard.classList.toggle("is-expanded", willExpand);
-    if (airCardToggle) airCardToggle.setAttribute("aria-expanded", String(willExpand));
-    localStorage.setItem("aurelis_air_card_expanded", String(willExpand));
-  });
-
-  initAirAccordion();
+  initSettingsSections();
 
   // Settings & AURELIS AIR Listeners
   settingsReducedMotionToggle?.addEventListener("change", () =>
@@ -7817,8 +7917,41 @@ async function initApp() {
   const btnConfirmUninstall = document.getElementById("btn-confirm-uninstall");
   const farewellRemoveDataCb = document.getElementById("farewell-remove-app-data-checkbox");
 
+  const uninstallScreen = document.getElementById("aurelis-uninstall-screen");
+  const btnUninstallCancel = document.getElementById("btn-uninstall-cancel");
+  const btnUninstallDelete = document.getElementById("btn-uninstall-delete");
+
   btnUninstallAurelis?.addEventListener("click", () => {
-    if (farewellModal) farewellModal.hidden = false;
+    if (uninstallScreen) {
+      uninstallScreen.hidden = false;
+    } else if (farewellModal) {
+      farewellModal.hidden = false;
+    }
+  });
+  btnUninstallCancel?.addEventListener("click", () => {
+    if (uninstallScreen) uninstallScreen.hidden = true;
+  });
+  btnUninstallDelete?.addEventListener("click", async () => {
+    if (btnUninstallDelete) {
+      btnUninstallDelete.disabled = true;
+      btnUninstallDelete.textContent = "Deleting...";
+    }
+    try {
+      await systemResetAppData();
+      window.localStorage?.removeItem("aurelis.onboardingDone");
+      window.localStorage?.removeItem("aurelis.userName");
+      window.sessionStorage?.clear();
+      appSettings = await settingsGet();
+      if (uninstallScreen) uninstallScreen.hidden = true;
+      checkFirstLaunchIdentity("");
+    } catch (err) {
+      showFeedback(`Reset error: ${err?.message || err}`);
+    } finally {
+      if (btnUninstallDelete) {
+        btnUninstallDelete.disabled = false;
+        btnUninstallDelete.textContent = "Delete AURELIS";
+      }
+    }
   });
 
   const closeFarewell = () => {
@@ -8132,18 +8265,24 @@ async function initApp() {
   unlisteners.push(
     await onAirShortcutPressed(async () => {
       if (isShortcutDetectionActive) return;
+      airSessionGen += 1;
+      const mySession = airSessionGen;
       isShortcutDetectionActive = true;
+      updateAirLiveIndicator(airRuntimeStatus);
+      console.log(`[AURELIS AIR ${new Date().toISOString()}] shortcut-pressed (session=${mySession})`);
       try {
         const updated = await airSetDetectionActive(true);
+        if (mySession !== airSessionGen || !isShortcutDetectionActive) return;
         airRuntimeStatus = updated;
       } catch {
         // Ignore
       }
+      if (mySession !== airSessionGen || !isShortcutDetectionActive) return;
       renderSettingsAndAirUI();
       if (airRuntimeStatus) {
         renderAirTelemetry(airRuntimeStatus);
       }
-      syncWebcamLifecycle(airRuntimeStatus);
+      syncWebcamLifecycle(airRuntimeStatus, mySession);
       if (airTelHand) {
         airTelHand.textContent = "Detecting Hand — Hold key";
       }
@@ -8152,7 +8291,13 @@ async function initApp() {
   unlisteners.push(
     await onAirShortcutReleased(async () => {
       if (!isShortcutDetectionActive) return;
+      airSessionGen += 1;
       isShortcutDetectionActive = false;
+      webcamTracker.stop();
+      webcamActiveSession = false;
+      activeWebcamId = "";
+      latestRawLandmarks = null;
+      console.log(`[AURELIS AIR ${new Date().toISOString()}] shortcut-released (session=${airSessionGen})`);
       try {
         const updated = await airSetDetectionActive(false);
         airRuntimeStatus = updated;
@@ -8163,7 +8308,7 @@ async function initApp() {
       if (airRuntimeStatus) {
         renderAirTelemetry(airRuntimeStatus);
       }
-      syncWebcamLifecycle(airRuntimeStatus);
+      syncWebcamLifecycle(airRuntimeStatus, airSessionGen);
       if (airTelHand) {
         airTelHand.textContent = "Standby (Hold shortcut to detect)";
       }
@@ -8242,46 +8387,54 @@ async function initApp() {
   initHeroWaveform();
   renderNotifications();
   loadingEl.hidden = false;
-  // --- First-Launch Identity Onboarding Modal ---
-  const firstLaunchModal = document.getElementById("first-launch-modal");
+  // --- First-Launch Identity Onboarding Screen ---
+  const welcomeScreen = document.getElementById("aurelis-welcome-screen");
   const firstLaunchNameInput = document.getElementById("first-launch-name-input");
   const btnFirstLaunchConfirm = document.getElementById("btn-first-launch-confirm");
-  const btnFirstLaunchSkip = document.getElementById("btn-first-launch-skip");
+  const welcomeNameError = document.getElementById("welcome-name-error");
 
   function checkFirstLaunchIdentity(defaultName) {
-    if (!firstLaunchModal) return;
+    if (!welcomeScreen) return;
     const isFirstTime = !appSettings?.displayName && !window.localStorage?.getItem("aurelis.onboardingDone");
     if (isFirstTime) {
       if (firstLaunchNameInput) {
         firstLaunchNameInput.value = defaultName && defaultName !== "Listener" ? defaultName : "";
       }
-      firstLaunchModal.hidden = false;
+      if (btnFirstLaunchConfirm) {
+        btnFirstLaunchConfirm.disabled = !(firstLaunchNameInput?.value?.trim().length > 0);
+      }
+      if (welcomeNameError) welcomeNameError.hidden = true;
+      welcomeScreen.hidden = false;
       requestAnimationFrame(() => firstLaunchNameInput?.focus());
     }
   }
 
-  btnFirstLaunchConfirm?.addEventListener("click", async () => {
-    const rawVal = firstLaunchNameInput?.value?.trim();
-    const chosenName = rawVal && rawVal.length > 0 ? rawVal : "Listener";
-    try {
-      await saveAppSettingsPatch({ displayName: chosenName });
-      window.localStorage?.setItem("aurelis.onboardingDone", "true");
-      window.localStorage?.setItem("aurelis.userName", chosenName);
-      if (greetingText) {
-        const tod = getTimeOfDayGreeting();
-        greetingText.textContent = `${tod}, ${chosenName}.`;
-      }
-      pushNotification(`Welcome to AURELIS, ${chosenName}.`);
-    } catch {
-      // Ignore
-    } finally {
-      firstLaunchModal.hidden = true;
-    }
+  firstLaunchNameInput?.addEventListener("input", () => {
+    const valid = firstLaunchNameInput.value.trim().length > 0;
+    if (btnFirstLaunchConfirm) btnFirstLaunchConfirm.disabled = !valid;
+    if (welcomeNameError && valid) welcomeNameError.hidden = true;
   });
 
-  btnFirstLaunchSkip?.addEventListener("click", () => {
-    window.localStorage?.setItem("aurelis.onboardingDone", "true");
-    firstLaunchModal.hidden = true;
+  btnFirstLaunchConfirm?.addEventListener("click", async () => {
+    const rawVal = firstLaunchNameInput?.value?.trim();
+    if (!rawVal) {
+      if (welcomeNameError) welcomeNameError.hidden = false;
+      firstLaunchNameInput?.focus();
+      return;
+    }
+    try {
+      await saveAppSettingsPatch({ displayName: rawVal });
+      window.localStorage?.setItem("aurelis.onboardingDone", "true");
+      window.localStorage?.setItem("aurelis.userName", rawVal);
+      if (greetingText) {
+        const tod = getTimeOfDayGreeting();
+        greetingText.textContent = `${tod}, ${rawVal}.`;
+      }
+      pushNotification(`Welcome to AURELIS, ${rawVal}.`);
+      welcomeScreen.hidden = true;
+    } catch (err) {
+      showFeedback(formatError(err));
+    }
   });
 
   // Coordinate startup readiness and smooth transition from fluted-glass screen

@@ -300,6 +300,11 @@ impl AirService {
                     "AIR webcam tracking is not enabled.".into(),
                 ));
             }
+            if !inner.detection_active {
+                return Err(AppError::InvalidInput(
+                    "AIR push-to-detect is not active.".into(),
+                ));
+            }
 
             let now_inst = Instant::now();
             if let Some(prev) = inner.last_frame_instant {
@@ -837,6 +842,7 @@ mod tests {
         let st = air.update_settings(settings).unwrap();
         assert!(st.active);
         assert_eq!(st.camera_status, "requesting");
+        air.set_detection_active(true).unwrap();
 
         // Open palm and curl->unwrap must NOT pause or skip tracks.
         for ts in [100_u64, 400, 800] {

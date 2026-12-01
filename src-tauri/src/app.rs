@@ -218,6 +218,7 @@ pub fn run() {
             crate::commands::system_commands::system_get_app_info,
             crate::commands::system_commands::system_get_user_greeting,
             crate::commands::system_commands::system_uninstall_app,
+            crate::commands::system_commands::system_reset_app_data,
             crate::commands::system_commands::window_minimize,
             crate::commands::system_commands::window_toggle_maximize,
             crate::commands::system_commands::window_close,

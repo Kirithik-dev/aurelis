@@ -108,15 +108,16 @@ export class AirWebcamTracker {
       }));
   }
 
-  async start({ videoEl, canvasEl, deviceId = null, onFrameLandmarks, onCameraProblem, onDeviceChange }) {
+  async start({ videoEl, canvasEl, deviceId = null, sessionId = 0, isSessionValid = () => true, onFrameLandmarks, onCameraProblem, onDeviceChange }) {
     this.stop();
     this.aborted = false;
+    this.activeSessionId = sessionId;
     if (!navigator.mediaDevices?.getUserMedia) {
       throw new Error("Webcam capture API (getUserMedia) is unavailable in this WebView.");
     }
 
     await this.ensureModelLoaded();
-    if (this.aborted) return;
+    if (this.aborted || !isSessionValid()) return;
 
     const videoConstraint = deviceId
       ? { deviceId: { exact: deviceId }, width: { ideal: 640 }, height: { ideal: 480 }, frameRate: { ideal: 24, max: 30 } }
@@ -127,7 +128,7 @@ export class AirWebcamTracker {
       audio: false,
     });
 
-    if (this.aborted) {
+    if (this.aborted || !isSessionValid()) {
       for (const t of stream.getTracks()) {
         try { t.stop(); } catch {}
       }
@@ -161,13 +162,17 @@ export class AirWebcamTracker {
     if (this.videoEl) {
       this.videoEl.srcObject = this.stream;
       await this.videoEl.play().catch(() => {});
+      if (this.aborted || !isSessionValid()) {
+        this.stop();
+        return;
+      }
     }
 
     this.running = true;
     this.lastInferMs = 0;
 
     const tick = async () => {
-      if (!this.running || !this.videoEl) return;
+      if (!this.running || !this.videoEl || !isSessionValid()) return;
       const now = performance.now();
       // Cap local inference to ~14 FPS to keep desktop playback & CPU light.
       if (!this.inFlightFrame && now - this.lastInferMs >= 70 && this.videoEl.readyState >= 2) {
@@ -175,10 +180,11 @@ export class AirWebcamTracker {
         this.inFlightFrame = true;
         try {
           const result = this.handLandmarker.detectForVideo(this.videoEl, now);
+          if (!this.running || !isSessionValid()) return;
           const hand = result?.landmarks?.[0] ?? null;
           const conf = result?.handednesses?.[0]?.[0]?.score ?? (hand ? 0.85 : 0);
           this.drawOverlay(hand);
-          if (this.onFrameLandmarks) {
+          if (this.onFrameLandmarks && this.running && isSessionValid()) {
             await this.onFrameLandmarks({
               landmarks: hand ? hand.map((p) => ({ x: p.x, y: p.y, z: p.z })) : [],
               confidence: Number(conf) || 0,
@@ -191,7 +197,7 @@ export class AirWebcamTracker {
           this.inFlightFrame = false;
         }
       }
-      if (this.running) {
+      if (this.running && isSessionValid()) {
         this.rafId = window.requestAnimationFrame(tick);
       }
     };
