@@ -101,6 +101,34 @@ impl Database {
             let _ = conn.execute_batch("PRAGMA wal_checkpoint(TRUNCATE);");
         }
     }
+
+    /// Atomically clears all AURELIS-managed user data tables while keeping
+    /// the database connection and schema intact, then truncates the WAL file.
+    pub fn reset_all_user_data(&self) -> Result<(), AppError> {
+        let conn = self
+            .conn
+            .lock()
+            .map_err(|_| AppError::Internal("Database lock poisoned.".into()))?;
+        conn.execute_batch(
+            "BEGIN IMMEDIATE;
+            DELETE FROM playlist_tracks;
+            DELETE FROM playlists;
+            DELETE FROM favorites;
+            DELETE FROM playback_history;
+            DELETE FROM play_counts;
+            DELETE FROM library_scans;
+            DELETE FROM track_overrides;
+            DELETE FROM tracks;
+            DELETE FROM artwork_cache;
+            DELETE FROM library_folders;
+            DELETE FROM air_paired_devices;
+            DELETE FROM app_settings;
+            COMMIT;
+            PRAGMA wal_checkpoint(TRUNCATE);",
+        )
+        .map_err(|e| AppError::Internal(e.to_string()))?;
+        Ok(())
+    }
 }
 
 #[cfg(test)]

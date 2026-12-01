@@ -1,12 +1,4 @@
 import {
-  airDisconnectPhone,
-  airForgetPairedPhone,
-  airGetStatus,
-  airProcessWebcamLandmarks,
-  airResetGestureFeedback,
-  airSetWebcamStatus,
-  airStartPhonePairing,
-  airUpdateSettings,
   audioGetEngineState,
   audioGetVisualizerData,
   audioResetEnhancements,
@@ -40,10 +32,6 @@ import {
   libraryRescan,
   libraryScanFiles,
   libraryVerifyIntegrity,
-  onAirStatusChanged,
-  onAirShortcutPressed,
-  onAirShortcutReleased,
-  airSetDetectionActive,
   onAudioProcessingChanged,
   onFavoritesChanged,
   onLibraryChanged,
@@ -87,13 +75,11 @@ import {
   systemResetAppData,
   systemUninstallApp,
   getAppInfo,
-  airGetDiagnostics,
   windowClose,
   windowIsMaximized,
   windowMinimize,
   windowToggleMaximize,
 } from "./services/tauri.js";
-import { AirWebcamTracker, formatCameraError } from "./air-tracker.js";
 
 function formatTime(ms) {
   if (typeof ms !== "number" || !Number.isFinite(ms) || ms < 0) return "0:00";
@@ -2080,7 +2066,7 @@ async function initApp() {
     },
   ];
 
-  const webcamTracker = new AirWebcamTracker();
+  const webcamTracker = null;
   let airRuntimeStatus = null;
   let latestRawLandmarks = null;
   let activeWebcamId = "";
@@ -7936,14 +7922,27 @@ async function initApp() {
       btnUninstallDelete.disabled = true;
       btnUninstallDelete.textContent = "Deleting...";
     }
+    if (btnUninstallCancel) btnUninstallCancel.disabled = true;
     try {
       await systemResetAppData();
       window.localStorage?.removeItem("aurelis.onboardingDone");
       window.localStorage?.removeItem("aurelis.userName");
       window.sessionStorage?.clear();
+      tracks = [];
+      folders = [];
+      customPlaylists = [];
+      recentTracks = [];
+      popularTracks = [];
+      favoriteTrackIds.clear();
       appSettings = await settingsGet();
       if (uninstallScreen) uninstallScreen.hidden = true;
-      checkFirstLaunchIdentity("");
+      if (welcomeScreen) {
+        if (firstLaunchNameInput) firstLaunchNameInput.value = "";
+        if (btnFirstLaunchConfirm) btnFirstLaunchConfirm.disabled = true;
+        if (welcomeNameError) welcomeNameError.hidden = true;
+        welcomeScreen.hidden = false;
+        requestAnimationFrame(() => firstLaunchNameInput?.focus());
+      }
     } catch (err) {
       showFeedback(`Reset error: ${err?.message || err}`);
     } finally {
@@ -7951,6 +7950,7 @@ async function initApp() {
         btnUninstallDelete.disabled = false;
         btnUninstallDelete.textContent = "Delete AURELIS";
       }
+      if (btnUninstallCancel) btnUninstallCancel.disabled = false;
     }
   });
 
@@ -8257,63 +8257,6 @@ async function initApp() {
       latestAudioEngineState = engineState;
     }),
   );
-  unlisteners.push(
-    await onAirStatusChanged((status) => {
-      applyAirRuntimeStatus(status);
-    }),
-  );
-  unlisteners.push(
-    await onAirShortcutPressed(async () => {
-      if (isShortcutDetectionActive) return;
-      airSessionGen += 1;
-      const mySession = airSessionGen;
-      isShortcutDetectionActive = true;
-      updateAirLiveIndicator(airRuntimeStatus);
-      console.log(`[AURELIS AIR ${new Date().toISOString()}] shortcut-pressed (session=${mySession})`);
-      try {
-        const updated = await airSetDetectionActive(true);
-        if (mySession !== airSessionGen || !isShortcutDetectionActive) return;
-        airRuntimeStatus = updated;
-      } catch {
-        // Ignore
-      }
-      if (mySession !== airSessionGen || !isShortcutDetectionActive) return;
-      renderSettingsAndAirUI();
-      if (airRuntimeStatus) {
-        renderAirTelemetry(airRuntimeStatus);
-      }
-      syncWebcamLifecycle(airRuntimeStatus, mySession);
-      if (airTelHand) {
-        airTelHand.textContent = "Detecting Hand — Hold key";
-      }
-    }),
-  );
-  unlisteners.push(
-    await onAirShortcutReleased(async () => {
-      if (!isShortcutDetectionActive) return;
-      airSessionGen += 1;
-      isShortcutDetectionActive = false;
-      webcamTracker.stop();
-      webcamActiveSession = false;
-      activeWebcamId = "";
-      latestRawLandmarks = null;
-      console.log(`[AURELIS AIR ${new Date().toISOString()}] shortcut-released (session=${airSessionGen})`);
-      try {
-        const updated = await airSetDetectionActive(false);
-        airRuntimeStatus = updated;
-      } catch {
-        // Ignore
-      }
-      renderSettingsAndAirUI();
-      if (airRuntimeStatus) {
-        renderAirTelemetry(airRuntimeStatus);
-      }
-      syncWebcamLifecycle(airRuntimeStatus, airSessionGen);
-      if (airTelHand) {
-        airTelHand.textContent = "Standby (Hold shortcut to detect)";
-      }
-    }),
-  );
 
   // Safety: on window blur / focus loss, stop shortcut detection immediately
   window.addEventListener("blur", async () => {
@@ -8554,7 +8497,6 @@ async function initApp() {
 
   window.addEventListener("beforeunload", () => {
     syncPolling("stopped");
-    webcamTracker.dispose();
     if (phoneQrCountdownTimer) {
       window.clearInterval(phoneQrCountdownTimer);
       phoneQrCountdownTimer = null;

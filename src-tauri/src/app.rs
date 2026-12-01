@@ -1,9 +1,7 @@
-use std::path::PathBuf;
 use std::sync::Arc;
 
 use tauri::{Emitter, Manager, RunEvent};
 
-use crate::air::AirService;
 use crate::database::Database;
 use crate::domain::PlaybackSnapshot;
 use crate::errors::AppError;
@@ -22,7 +20,6 @@ pub struct AppState {
     pub library_service: Arc<LibraryService>,
     pub playlist_service: PlaylistService,
     pub playback_service: Arc<PlaybackService>,
-    pub air_service: Arc<AirService>,
 }
 
 impl AppState {
@@ -50,23 +47,6 @@ impl AppState {
         let _ = playback_service.set_volume(initial_settings.default_volume);
         let _ = playback_service.set_mute(initial_settings.muted);
 
-        let mut frontend_roots =
-            vec![PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../frontend")];
-        if let Ok(exe) = std::env::current_exe() {
-            if let Some(dir) = exe.parent() {
-                frontend_roots.push(dir.join("frontend"));
-                frontend_roots.push(dir.to_path_buf());
-            }
-        }
-        let air_service = AirService::new(
-            database.clone(),
-            app_paths.root_dir.join("air-certs"),
-            frontend_roots,
-            initial_settings.air.clone(),
-            Arc::clone(&playback_service),
-            Arc::clone(&library_service),
-        );
-
         tracing::info!(
             schema_version = database.schema_version().unwrap_or(0),
             "AURELIS foundation initialized"
@@ -80,14 +60,12 @@ impl AppState {
             library_service,
             playlist_service,
             playback_service,
-            air_service,
         })
     }
 
     /// Performs ordered resource cleanup on shutdown.
     pub fn shutdown(&self) {
         tracing::info!("Shutting down AURELIS foundation");
-        self.air_service.shutdown();
         self.library_service.shutdown();
         self.database.shutdown();
     }
@@ -126,10 +104,8 @@ pub fn run() {
                 });
 
             let state = AppState::initialize(app_paths, Some(on_state_change))?;
-            state.air_service.bind_app_handle(app.handle().clone());
 
-            // Initialize global low-level push-to-detect keyboard hook & global controls
-            let air_svc_for_hook = Arc::clone(&state.air_service);
+            // Initialize global low-level keyboard hook for global playback controls
             let initial_settings = state.settings_service.get_settings().unwrap_or_default();
 
             // Wire playback action callback for global media keys & shortcuts
@@ -188,12 +164,7 @@ pub fn run() {
 
             crate::air::shortcut::init_global_shortcut_listener(
                 app.handle().clone(),
-                Arc::new(move || {
-                    air_svc_for_hook
-                        .get_status()
-                        .map(|s| s.active)
-                        .unwrap_or(false)
-                }),
+                Arc::new(|| false),
                 &initial_settings.air.activation_shortcut,
                 &initial_settings.global_controls,
             );
@@ -298,16 +269,6 @@ pub fn run() {
             crate::commands::audio_commands::audio_get_visualizer_data,
             crate::commands::audio_commands::audio_list_output_devices,
             crate::commands::audio_commands::audio_set_output_device,
-            crate::commands::air_commands::air_get_status,
-            crate::commands::air_commands::air_get_diagnostics,
-            crate::commands::air_commands::air_update_settings,
-            crate::commands::air_commands::air_set_webcam_status,
-            crate::commands::air_commands::air_process_webcam_landmarks,
-            crate::commands::air_commands::air_set_detection_active,
-            crate::commands::air_commands::air_reset_gesture_feedback,
-            crate::commands::air_commands::air_start_phone_pairing,
-            crate::commands::air_commands::air_disconnect_phone,
-            crate::commands::air_commands::air_forget_paired_phone,
         ])
         .build(tauri::generate_context!())
         .expect("error while building AURELIS application");

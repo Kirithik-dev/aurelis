@@ -149,16 +149,32 @@ pub fn system_uninstall_app(
     Ok(())
 }
 
-/// Resets AURELIS-managed application data (settings, cache, logs, database)
-/// without exiting the application and without touching original user music files.
+/// Resets AURELIS-managed application data (SQLite tables, settings cache,
+/// artwork cache, and logs) without exiting the application and without
+/// touching original user music files.
 #[tauri::command]
 pub fn system_reset_app_data(state: State<'_, AppState>) -> Result<(), AppError> {
-    let _ = state.settings_service.reset_settings();
-    let root = &state.app_paths.root_dir;
-    if root.exists() {
-        let _ = std::fs::remove_dir_all(&state.app_paths.artwork_cache_dir);
-        let _ = std::fs::remove_dir_all(&state.app_paths.logs_dir);
-        let _ = std::fs::remove_file(&state.app_paths.db_path);
+    let _ = state.playback_service.stop();
+    state.database.reset_all_user_data()?;
+    state.settings_service.reset_settings()?;
+
+    if state.app_paths.artwork_cache_dir.exists() {
+        std::fs::remove_dir_all(&state.app_paths.artwork_cache_dir)
+            .map_err(|e| AppError::Internal(e.to_string()))?;
+    }
+    std::fs::create_dir_all(&state.app_paths.artwork_cache_dir)
+        .map_err(|e| AppError::Internal(e.to_string()))?;
+
+    if state.app_paths.logs_dir.exists() {
+        for entry in std::fs::read_dir(&state.app_paths.logs_dir)
+            .map_err(|e| AppError::Internal(e.to_string()))?
+        {
+            let entry = entry.map_err(|e| AppError::Internal(e.to_string()))?;
+            let path = entry.path();
+            if path.is_file() {
+                let _ = std::fs::remove_file(path);
+            }
+        }
     }
     Ok(())
 }

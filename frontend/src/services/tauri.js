@@ -375,58 +375,6 @@ export async function onAudioProcessingChanged(handler) {
 }
 
 // --- AURELIS AIR (Milestone 7) ---
-export async function airGetStatus() {
-  return getInvoke()("air_get_status");
-}
-
-export async function airUpdateSettings(air) {
-  return getInvoke()("air_update_settings", { air });
-}
-
-export async function airSetWebcamStatus(status, error = null) {
-  return getInvoke()("air_set_webcam_status", { status, error });
-}
-
-export async function airProcessWebcamLandmarks(frame) {
-  return getInvoke()("air_process_webcam_landmarks", { frame });
-}
-
-export async function airSetDetectionActive(active) {
-  return getInvoke()("air_set_detection_active", { active });
-}
-
-export async function airResetGestureFeedback() {
-  return getInvoke()("air_reset_gesture_feedback");
-}
-
-export async function airStartPhonePairing() {
-  return getInvoke()("air_start_phone_pairing");
-}
-
-export async function airDisconnectPhone() {
-  return getInvoke()("air_disconnect_phone");
-}
-
-export async function airForgetPairedPhone() {
-  return getInvoke()("air_forget_paired_phone");
-}
-
-export async function airGetDiagnostics() {
-  return getInvoke()("air_get_diagnostics");
-}
-
-export async function onAirStatusChanged(handler) {
-  return getListen()("air://status-changed", (e) => handler(e.payload));
-}
-
-export async function onAirShortcutPressed(handler) {
-  return getListen()("air://shortcut-pressed", () => handler());
-}
-
-export async function onAirShortcutReleased(handler) {
-  return getListen()("air://shortcut-released", () => handler());
-}
-
 // --- Window Controls (Tauri 2 Native Window API) ---
 function getAppWindow() {
   const getCurrent = window.__TAURI__?.window?.getCurrentWindow;
