@@ -10,11 +10,10 @@ pub fn system_get_app_info(state: State<'_, AppState>) -> Result<AppInfo, AppErr
     Ok(state.system_service.get_app_info())
 }
 
-/// Resolves the current listener display name from settings or the operating system.
-/// Checks configured display name in settings first, then falls back to Windows USERNAME / USERPROFILE.
+/// Resolves the current listener display name from AURELIS-owned persistent settings.
+/// Never substitutes the Windows account username.
 #[tauri::command]
 pub fn system_get_user_greeting(state: State<'_, AppState>) -> Result<String, AppError> {
-    // 1. Check user configured display name in AppSettings
     if let Ok(settings) = state.settings_service.get_settings() {
         if let Some(name) = settings.display_name {
             let trimmed = name.trim();
@@ -24,20 +23,6 @@ pub fn system_get_user_greeting(state: State<'_, AppState>) -> Result<String, Ap
         }
     }
 
-    // 2. Fall back to current OS username
-    if let Some(os_user) = std::env::var_os("USERNAME").or_else(|| std::env::var_os("USER")) {
-        let name_str = os_user.to_string_lossy().trim().to_string();
-        if !name_str.is_empty() {
-            // Capitalize first character if lowercase
-            let mut chars = name_str.chars();
-            if let Some(first) = chars.next() {
-                let capitalized = format!("{}{}", first.to_uppercase(), chars.as_str());
-                return Ok(capitalized);
-            }
-        }
-    }
-
-    // 3. Fall back to neutral listener designation
     Ok("Listener".to_string())
 }
 
