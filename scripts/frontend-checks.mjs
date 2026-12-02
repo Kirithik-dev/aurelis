@@ -44,4 +44,31 @@ assert.equal(appJs.includes("systemGetUserGreeting("), false, "Startup must not 
 assert.ok(appJs.includes('const userGreetingName = needsOnboarding ? "Listener" : appSettings.displayName.trim()'), "Missing strict Listener fallback when onboarding is required");
 assert.ok(appJs.includes("original audio file will remain untouched"), "Missing non-destructive track removal text");
 
+// 6. Verify Uninstall AURELIS vs Delete AURELIS Data separation
+assert.ok(html.includes('id="btn-reset-app-data"'), "Missing Delete AURELIS Data button");
+assert.ok(html.includes('id="aurelis-reset-screen"'), "Missing Delete AURELIS Data confirmation screen");
+assert.ok(html.includes('id="btn-reset-confirm"'), "Missing Delete AURELIS Data confirm button");
+assert.ok(html.includes('id="btn-uninstall-aurelis"'), "Missing Uninstall AURELIS button");
+assert.ok(html.includes('id="btn-uninstall-delete"'), "Missing Uninstall AURELIS confirm button");
+
+const resetHandlerMatch = appJs.match(/btnResetConfirm\?\.addEventListener\("click",[\s\S]*?\n  \}\);/);
+assert.ok(resetHandlerMatch, "Missing btnResetConfirm click handler");
+assert.ok(resetHandlerMatch[0].includes("systemResetAppData()"), "btnResetConfirm must call systemResetAppData()");
+assert.equal(resetHandlerMatch[0].includes("systemUninstallApp"), false, "btnResetConfirm must not call systemUninstallApp");
+
+const uninstallHandlerMatch = appJs.match(/btnUninstallDelete\?\.addEventListener\("click",[\s\S]*?\n  \}\);/);
+assert.ok(uninstallHandlerMatch, "Missing btnUninstallDelete click handler");
+assert.ok(uninstallHandlerMatch[0].includes("systemUninstallApp(false)"), "btnUninstallDelete must call systemUninstallApp(false)");
+assert.equal(uninstallHandlerMatch[0].includes("systemResetAppData"), false, "btnUninstallDelete must never fall back to systemResetAppData");
+
+// 7. Verify library track-row CSS prevents metadata/duration/action-button overlap
+const layoutCss = fs.readFileSync(path.join(root, "frontend/styles/layout.css"), "utf8");
+const trackRowGridMatch = layoutCss.match(/\.track-list-header,\s*\.track-row\s*\{[^}]*grid-template-columns:\s*([^;]+);/);
+assert.ok(trackRowGridMatch, "Missing .track-list-header, .track-row grid-template-columns");
+assert.ok(trackRowGridMatch[1].includes("minmax(0,"), "Track row text columns must use minmax(0, ...) for truncation");
+const actionsColWidth = Number(trackRowGridMatch[1].trim().split(/\s+/).pop().replace("px", ""));
+assert.ok(actionsColWidth >= 112, `Track row actions column (${actionsColWidth}px) must be >= 112px to fit 3 buttons without overlapping duration`);
+assert.match(layoutCss, /\.track-cell-text\s*\{[^}]*min-width:\s*0;[^}]*text-overflow:\s*ellipsis;/s, ".track-cell-text must have min-width: 0 and ellipsis");
+assert.match(layoutCss, /\.track-row-actions\s*\{[^}]*flex-shrink:\s*0;/s, ".track-row-actions must have flex-shrink: 0");
+
 console.log("All Stage 6 frontend regression checks passed.");

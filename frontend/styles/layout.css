@@ -866,10 +866,19 @@
 .track-list-header,
 .track-row {
   display: grid;
-  grid-template-columns: 54px minmax(180px, 2fr) minmax(120px, 1.2fr) minmax(120px, 1.2fr) 72px 104px;
+  grid-template-columns: 54px minmax(0, 2fr) minmax(0, 1.2fr) minmax(0, 1.2fr) 68px 116px;
   align-items: center;
   gap: 16px;
   padding: 10px 14px;
+}
+
+@media (max-width: 1080px) {
+  .track-list-header,
+  .track-row {
+    grid-template-columns: 46px minmax(0, 1.8fr) minmax(0, 1fr) minmax(0, 1fr) 60px 112px;
+    gap: 12px;
+    padding: 10px 12px;
+  }
 }
 
 .track-list-header {
@@ -993,6 +1002,7 @@
 .track-title {
   color: var(--text-primary);
   font-weight: 500;
+  min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -1009,14 +1019,18 @@
 
 .track-cell-text {
   color: var(--text-secondary);
+  min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 .col-duration {
+  min-width: 0;
   text-align: right;
   font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  overflow: hidden;
   color: var(--text-secondary);
 }
 
@@ -4089,7 +4103,7 @@
 
 .playlist-track-row {
   display: grid;
-  grid-template-columns: 28px 44px minmax(140px, 1.8fr) minmax(100px, 1.1fr) minmax(90px, 1fr) auto 54px 96px;
+  grid-template-columns: 28px 44px minmax(0, 1.8fr) minmax(0, 1.1fr) minmax(0, 1fr) auto 54px 112px;
   align-items: center;
   gap: 12px;
   padding: 8px 12px;
@@ -4101,7 +4115,7 @@
 }
 
 .playlist-track-row--custom {
-  grid-template-columns: 28px 44px minmax(140px, 1.8fr) minmax(100px, 1.1fr) minmax(90px, 1fr) auto 54px 96px 32px;
+  grid-template-columns: 28px 44px minmax(0, 1.8fr) minmax(0, 1.1fr) minmax(0, 1fr) auto 54px 112px 32px;
 }
 
 .playlist-track-row:focus-visible {
@@ -4552,6 +4566,9 @@
   display: inline-flex;
   align-items: center;
   justify-content: flex-end;
+  justify-self: end;
+  min-width: 0;
+  flex-shrink: 0;
   gap: 6px;
 }
 

@@ -1165,8 +1165,16 @@
 
                   <div class="settings-uninstall-row">
                     <div>
+                      <strong>Delete AURELIS Data</strong>
+                      <small class="settings-row-hint">Clears local database, profile, playlists, cache, and logs while keeping AURELIS installed. Original music files are never altered or deleted.</small>
+                    </div>
+                    <button id="btn-reset-app-data" type="button" class="btn btn--compact">Delete AURELIS Data</button>
+                  </div>
+
+                  <div class="settings-uninstall-row">
+                    <div>
                       <strong style="color:#ffb4ae;">Uninstall AURELIS</strong>
-                      <small class="settings-row-hint">Your original music files are never altered or deleted.</small>
+                      <small class="settings-row-hint">Launches the Windows uninstaller to remove AURELIS. Your original music files are never altered or deleted.</small>
                     </div>
                     <button id="btn-uninstall-aurelis" type="button" class="btn btn--danger btn--compact">Uninstall AURELIS</button>
                   </div>
@@ -1494,7 +1502,27 @@
     <!-- Playlist Context Menu -->
     <div id="playlist-context-menu" class="playlist-context-menu" role="menu" aria-label="Playlist actions" hidden></div>
 
-    <!-- Full-Screen Branded Delete AURELIS / Application Data Reset Experience -->
+    <!-- Full-Screen Branded Delete AURELIS Data (Application Reset) Experience -->
+    <section id="aurelis-reset-screen" class="aurelis-fullscreen-overlay" role="dialog" aria-modal="true" aria-labelledby="reset-screen-title" hidden>
+      <div class="aurelis-fullscreen-card">
+        <span class="aurelis-fullscreen-eyebrow">AURELIS</span>
+        <h1 id="reset-screen-title" class="aurelis-fullscreen-heading">Reset AURELIS Data?</h1>
+        <p class="aurelis-fullscreen-copy">
+          This clears your local library index, listener profile, preferences, playlists, cached artwork, and logs, then closes the app.
+        </p>
+        <div class="aurelis-fullscreen-divider"></div>
+        <p class="aurelis-fullscreen-note">
+          <strong>Your original music files will NOT be deleted, and AURELIS remains installed.</strong>
+        </p>
+        <p id="reset-error" class="aurelis-fullscreen-note" role="alert" style="color: #ff6b6b;" hidden></p>
+        <div class="aurelis-fullscreen-actions">
+          <button id="btn-reset-cancel" type="button" class="btn">Cancel</button>
+          <button id="btn-reset-confirm" type="button" class="btn btn--danger">Delete AURELIS Data</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Full-Screen Branded Uninstall AURELIS Experience -->
     <section id="aurelis-uninstall-screen" class="aurelis-fullscreen-overlay" role="dialog" aria-modal="true" aria-labelledby="uninstall-screen-title" hidden>
       <div class="aurelis-fullscreen-card">
         <span class="aurelis-fullscreen-eyebrow">AURELIS</span>

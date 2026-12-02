@@ -7907,6 +7907,54 @@ async function initApp() {
   });
 
   // --- Farewell & Uninstallation Flow ---
+  const btnResetAppData = document.getElementById("btn-reset-app-data");
+  const resetScreen = document.getElementById("aurelis-reset-screen");
+  const resetError = document.getElementById("reset-error");
+  const btnResetCancel = document.getElementById("btn-reset-cancel");
+  const btnResetConfirm = document.getElementById("btn-reset-confirm");
+
+  btnResetAppData?.addEventListener("click", () => {
+    if (resetError) {
+      resetError.textContent = "";
+      resetError.hidden = true;
+    }
+    if (btnResetConfirm) {
+      btnResetConfirm.disabled = false;
+      btnResetConfirm.textContent = "Delete AURELIS Data";
+    }
+    if (btnResetCancel) btnResetCancel.disabled = false;
+    if (resetScreen) resetScreen.hidden = false;
+  });
+  btnResetCancel?.addEventListener("click", () => {
+    if (resetScreen) resetScreen.hidden = true;
+  });
+  btnResetConfirm?.addEventListener("click", async () => {
+    if (resetError) {
+      resetError.textContent = "";
+      resetError.hidden = true;
+    }
+    if (btnResetConfirm) {
+      btnResetConfirm.disabled = true;
+      btnResetConfirm.textContent = "Deleting data...";
+    }
+    if (btnResetCancel) btnResetCancel.disabled = true;
+    try {
+      await systemResetAppData();
+    } catch (err) {
+      const msg = `Delete AURELIS Data failed: ${err?.message || err}`;
+      if (resetError) {
+        resetError.textContent = msg;
+        resetError.hidden = false;
+      }
+      showFeedback(msg);
+      if (btnResetConfirm) {
+        btnResetConfirm.disabled = false;
+        btnResetConfirm.textContent = "Delete AURELIS Data";
+      }
+      if (btnResetCancel) btnResetCancel.disabled = false;
+    }
+  });
+
   const btnUninstallAurelis = document.getElementById("btn-uninstall-aurelis");
   const uninstallScreen = document.getElementById("aurelis-uninstall-screen");
   const uninstallError = document.getElementById("uninstall-error");
