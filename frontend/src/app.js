@@ -7941,7 +7941,7 @@ async function initApp() {
     try {
       await systemResetAppData();
     } catch (err) {
-      const msg = `Delete AURELIS Data failed: ${err?.message || err}`;
+      const msg = `Delete AURELIS Data failed: ${formatError(err)}`;
       if (resetError) {
         resetError.textContent = msg;
         resetError.hidden = false;
@@ -7991,7 +7991,7 @@ async function initApp() {
     try {
       await systemUninstallApp(false);
     } catch (err) {
-      const msg = `Uninstall AURELIS failed: ${err?.message || err}`;
+      const msg = `Uninstall AURELIS failed: ${formatError(err)}`;
       if (uninstallError) {
         uninstallError.textContent = msg;
         uninstallError.hidden = false;

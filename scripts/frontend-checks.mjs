@@ -69,6 +69,7 @@ assert.ok(uninstallHandlerMatch, "Missing btnUninstallDelete click handler");
 assert.ok(uninstallHandlerMatch[0].includes("systemUninstallApp(false)"), "btnUninstallDelete must call systemUninstallApp(false)");
 assert.equal(uninstallHandlerMatch[0].includes("systemResetAppData"), false, "btnUninstallDelete must never fall back to systemResetAppData");
 assert.ok(uninstallHandlerMatch[0].includes("uninstallError"), "btnUninstallDelete must surface errors in #uninstall-error");
+assert.ok(tauriJs.includes("system_uninstall_app"), "Missing system_uninstall_app in tauri.js");
 
 // 7. Verify library track-row CSS prevents metadata/duration/action-button overlap
 const layoutCss = fs.readFileSync(path.join(root, "frontend/styles/layout.css"), "utf8");
