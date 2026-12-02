@@ -40,6 +40,8 @@ assert.equal(/export async function (air|onAir)/.test(tauriJs), false, "AIR expo
 const appJs = fs.readFileSync(path.join(root, "frontend/src/app.js"), "utf8");
 assert.ok(appJs.includes("function isOnboardingRequired"), "Missing isOnboardingRequired");
 assert.equal(appJs.includes('localStorage?.getItem("aurelis.onboardingDone")'), false, "Onboarding still relies on localStorage");
+assert.equal(appJs.includes("systemGetUserGreeting("), false, "Startup must not fall back to systemGetUserGreeting during onboarding");
+assert.ok(appJs.includes('const userGreetingName = needsOnboarding ? "Listener" : appSettings.displayName.trim()'), "Missing strict Listener fallback when onboarding is required");
 assert.ok(appJs.includes("original audio file will remain untouched"), "Missing non-destructive track removal text");
 
 console.log("All Stage 6 frontend regression checks passed.");

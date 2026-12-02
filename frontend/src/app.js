@@ -71,8 +71,8 @@ import {
   searchGlobal,
   settingsGet,
   settingsUpdate,
-  systemGetUserGreeting,
   systemResetAppData,
+  systemUninstallApp,
   getAppInfo,
   windowClose,
   windowIsMaximized,
@@ -7883,9 +7883,21 @@ async function initApp() {
   const displayNameInput = document.getElementById("settings-display-name-input");
   const btnSaveDisplayName = document.getElementById("btn-save-display-name");
   btnSaveDisplayName?.addEventListener("click", async () => {
-    const name = displayNameInput?.value?.trim() || null;
+    const name = displayNameInput?.value?.trim() || "";
+    if (!name) {
+      showFeedback("Please enter a non-empty display name.");
+      if (displayNameInput) {
+        displayNameInput.value = appSettings?.displayName || "";
+        displayNameInput.focus();
+      }
+      return;
+    }
     await saveAppSettingsPatch({ displayName: name });
-    pushNotification(name ? `Listener identity saved as "${name}"` : "Listener identity cleared");
+    if (greetingText) {
+      const tod = getTimeOfDayGreeting();
+      greetingText.textContent = `${tod}, ${name}.`;
+    }
+    pushNotification(`Listener identity saved as "${name}"`);
   });
   displayNameInput?.addEventListener("keydown", async (e) => {
     if (e.key === "Enter") {
@@ -7897,10 +7909,20 @@ async function initApp() {
   // --- Farewell & Uninstallation Flow ---
   const btnUninstallAurelis = document.getElementById("btn-uninstall-aurelis");
   const uninstallScreen = document.getElementById("aurelis-uninstall-screen");
+  const uninstallError = document.getElementById("uninstall-error");
   const btnUninstallCancel = document.getElementById("btn-uninstall-cancel");
   const btnUninstallDelete = document.getElementById("btn-uninstall-delete");
 
   btnUninstallAurelis?.addEventListener("click", () => {
+    if (uninstallError) {
+      uninstallError.textContent = "";
+      uninstallError.hidden = true;
+    }
+    if (btnUninstallDelete) {
+      btnUninstallDelete.disabled = false;
+      btnUninstallDelete.textContent = "Uninstall AURELIS";
+    }
+    if (btnUninstallCancel) btnUninstallCancel.disabled = false;
     if (uninstallScreen) {
       uninstallScreen.hidden = false;
     }
@@ -7909,21 +7931,27 @@ async function initApp() {
     if (uninstallScreen) uninstallScreen.hidden = true;
   });
   btnUninstallDelete?.addEventListener("click", async () => {
+    if (uninstallError) {
+      uninstallError.textContent = "";
+      uninstallError.hidden = true;
+    }
     if (btnUninstallDelete) {
       btnUninstallDelete.disabled = true;
-      btnUninstallDelete.textContent = "Deleting...";
+      btnUninstallDelete.textContent = "Launching uninstaller...";
     }
     if (btnUninstallCancel) btnUninstallCancel.disabled = true;
     try {
-      window.localStorage?.removeItem("aurelis.onboardingDone");
-      window.localStorage?.removeItem("aurelis.userName");
-      window.sessionStorage?.clear();
-      await systemResetAppData();
+      await systemUninstallApp(false);
     } catch (err) {
-      showFeedback(`Delete AURELIS failed: ${err?.message || err}`);
+      const msg = `Uninstall AURELIS failed: ${err?.message || err}`;
+      if (uninstallError) {
+        uninstallError.textContent = msg;
+        uninstallError.hidden = false;
+      }
+      showFeedback(msg);
       if (btnUninstallDelete) {
         btnUninstallDelete.disabled = false;
-        btnUninstallDelete.textContent = "Delete AURELIS";
+        btnUninstallDelete.textContent = "Uninstall AURELIS";
       }
       if (btnUninstallCancel) btnUninstallCancel.disabled = false;
     }
@@ -8319,12 +8347,16 @@ async function initApp() {
     if (btnFirstLaunchConfirm) btnFirstLaunchConfirm.disabled = true;
     try {
       await saveAppSettingsPatch({ displayName: rawVal });
+      if (isOnboardingRequired(appSettings)) {
+        throw new Error("Display name was not persisted. Please try again.");
+      }
+      const persistedName = appSettings.displayName.trim();
       if (greetingText) {
         const tod = getTimeOfDayGreeting();
-        greetingText.textContent = `${tod}, ${rawVal}.`;
+        greetingText.textContent = `${tod}, ${persistedName}.`;
       }
       navigateTo("home", false);
-      pushNotification(`Welcome to AURELIS, ${rawVal}.`);
+      pushNotification(`Welcome to AURELIS, ${persistedName}.`);
       welcomeScreen.hidden = true;
     } catch (err) {
       if (welcomeNameError) {
@@ -8379,26 +8411,17 @@ async function initApp() {
       const settingsStart = performance.now();
       if (startupStatus) startupStatus.textContent = "Loading audio preferences & settings...";
       appSettings = await settingsGet();
+      if (!appSettings || typeof appSettings !== "object") {
+        throw new Error("Unable to load persisted AURELIS settings.");
+      }
       document.documentElement.dataset.reducedMotion = String(Boolean(appSettings.reducedMotion));
       logStage("settings", "completed", `Settings loaded in ${(performance.now() - settingsStart).toFixed(1)}ms (schema v${appSettings.schemaVersion})`);
 
-      // 2. Resolve user identity from AURELIS-owned settings
+      // 2. Resolve user identity from AURELIS-owned SQLite settings (never Windows account/username)
       logStage("identity", "started", "Resolving listener identity greeting");
       const idStart = performance.now();
       const needsOnboarding = isOnboardingRequired(appSettings);
-      let userGreetingName = "Listener";
-      if (!needsOnboarding) {
-        userGreetingName = appSettings.displayName.trim();
-      } else {
-        try {
-          const resolved = await systemGetUserGreeting();
-          if (resolved && resolved.trim()) {
-            userGreetingName = resolved.trim();
-          }
-        } catch (err) {
-          logStage("identity", "degraded", `Greeting fallback used: ${err?.message || err}`);
-        }
-      }
+      const userGreetingName = needsOnboarding ? "Listener" : appSettings.displayName.trim();
       logStage("identity", "completed", `Listener greeting '${userGreetingName}' resolved in ${(performance.now() - idStart).toFixed(1)}ms (needsOnboarding=${needsOnboarding})`);
 
       if (greetingText) {
