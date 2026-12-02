@@ -114,6 +114,7 @@ pub fn system_uninstall_app(
     let uninstaller_path =
         resolve_nsis_uninstaller_path(current_exe.as_deref(), local_app_data.as_deref())
             .ok_or_else(|| {
+                tracing::error!("NSIS uninstaller executable not found");
                 AppError::FileNotFound(
                     "Could not locate the AURELIS Windows uninstaller (uninstall.exe). \
                      If you are running a development build or portable binary, please uninstall AURELIS from Windows Settings -> Installed Apps."
@@ -121,11 +122,21 @@ pub fn system_uninstall_app(
                 )
             })?;
 
+    tracing::info!(
+        uninstaller = %uninstaller_path.display(),
+        "Spawning AURELIS Windows NSIS uninstaller"
+    );
+
     // Launch the registered NSIS uninstaller via direct process invocation (no shell).
     // Exit AURELIS only after the uninstaller process has been spawned successfully.
     std::process::Command::new(&uninstaller_path)
         .spawn()
         .map_err(|e| {
+            tracing::error!(
+                uninstaller = %uninstaller_path.display(),
+                error = %e,
+                "Failed to spawn AURELIS uninstaller"
+            );
             AppError::Internal(format!(
                 "Failed to launch AURELIS uninstaller ({}): {e}",
                 uninstaller_path.display()

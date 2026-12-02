@@ -28,7 +28,8 @@
   "bundle": {
     "active": true,
     "targets": ["nsis"],
-    "publisher": "AURELIS",
+    "publisher": "Kirithik",
+    "copyright": "Copyright © 2026 Kirithik",
     "shortDescription": "Private, local-first Windows desktop music player",
     "icon": [
       "icons/icon.png",

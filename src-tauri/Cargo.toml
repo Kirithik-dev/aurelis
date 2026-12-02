@@ -2,7 +2,7 @@
 name = "aurelis"
 version = "0.1.0"
 description = "AURELIS — A premium, local-first Windows desktop music player"
-authors = ["AURELIS Contributors"]
+authors = ["Kirithik"]
 edition = "2021"
 rust-version = "1.77"
 
