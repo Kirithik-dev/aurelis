@@ -68,8 +68,11 @@ const uninstallHandlerMatch = appJs.match(/btnUninstallDelete\?\.addEventListene
 assert.ok(uninstallHandlerMatch, "Missing btnUninstallDelete click handler");
 assert.ok(uninstallHandlerMatch[0].includes("systemUninstallApp(false)"), "btnUninstallDelete must call systemUninstallApp(false)");
 assert.equal(uninstallHandlerMatch[0].includes("systemResetAppData"), false, "btnUninstallDelete must never fall back to systemResetAppData");
+assert.ok(uninstallHandlerMatch[0].includes("UNINSTALL_UI_CONFIRMED"), "btnUninstallDelete must log UNINSTALL_UI_CONFIRMED");
 assert.ok(uninstallHandlerMatch[0].includes("uninstallError"), "btnUninstallDelete must surface errors in #uninstall-error");
 assert.ok(tauriJs.includes("system_uninstall_app"), "Missing system_uninstall_app in tauri.js");
+assert.equal((appJs.match(/btnUninstallAurelis\?\.addEventListener\("click"/g) || []).length, 1, "Duplicate btnUninstallAurelis listener detected");
+assert.equal((appJs.match(/btnUninstallDelete\?\.addEventListener\("click"/g) || []).length, 1, "Duplicate btnUninstallDelete listener detected");
 
 // 7. Verify library track-row CSS prevents metadata/duration/action-button overlap
 const layoutCss = fs.readFileSync(path.join(root, "frontend/styles/layout.css"), "utf8");
@@ -80,5 +83,16 @@ const actionsColWidth = Number(trackRowGridMatch[1].trim().split(/\s+/).pop().re
 assert.ok(actionsColWidth >= 112, `Track row actions column (${actionsColWidth}px) must be >= 112px to fit 3 buttons without overlapping duration`);
 assert.match(layoutCss, /\.track-cell-text\s*\{[^}]*min-width:\s*0;[^}]*text-overflow:\s*ellipsis;/s, ".track-cell-text must have min-width: 0 and ellipsis");
 assert.match(layoutCss, /\.track-row-actions\s*\{[^}]*flex-shrink:\s*0;/s, ".track-row-actions must have flex-shrink: 0");
+assert.equal(appJs.includes("playlist-track-cell--album"), false, "Unwanted Mix/album metadata column must be removed from playlist track rows");
+assert.equal(layoutCss.includes(".playlist-track-cell--album"), false, "Obsolete .playlist-track-cell--album CSS must be removed");
+assert.ok(appJs.includes("playlist-track-row--has-plays"), "Playlist row must toggle --has-plays so hidden playsEl never shifts grid columns");
+const playlistCols = [...layoutCss.matchAll(/\.playlist-track-row(?:--custom)?(?:\.playlist-track-row--has-plays)?\s*\{[^}]*grid-template-columns:\s*([^;]+);/g)];
+assert.ok(playlistCols.length >= 4, "Expected desktop and responsive .playlist-track-row grid definitions");
+for (const m of playlistCols) {
+  const parts = m[1].trim().split(/\s+/);
+  const actionsCol = m[0].includes("--custom") ? parts[parts.length - 2] : parts[parts.length - 1];
+  const widthPx = Number(actionsCol.replace("px", ""));
+  assert.ok(widthPx >= 104, `Playlist track-row actions column (${widthPx}px) must be >= 104px`);
+}
 
 console.log("All Stage 6 frontend regression checks passed.");

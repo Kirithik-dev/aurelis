@@ -4103,10 +4103,11 @@
 
 .playlist-track-row {
   display: grid;
-  grid-template-columns: 28px 44px minmax(0, 1.8fr) minmax(0, 1.1fr) minmax(0, 1fr) auto 54px 112px;
+  grid-template-columns: 28px 44px minmax(0, 2fr) minmax(0, 1.15fr) 52px 112px;
   align-items: center;
   gap: 12px;
   padding: 8px 12px;
+  min-width: 0;
   border-radius: 12px;
   background: rgba(20, 20, 22, 0.52);
   backdrop-filter: blur(12px);
@@ -4114,8 +4115,16 @@
   cursor: pointer;
 }
 
+.playlist-track-row--has-plays {
+  grid-template-columns: 28px 44px minmax(0, 2fr) minmax(0, 1.15fr) auto 52px 112px;
+}
+
 .playlist-track-row--custom {
-  grid-template-columns: 28px 44px minmax(0, 1.8fr) minmax(0, 1.1fr) minmax(0, 1fr) auto 54px 112px 32px;
+  grid-template-columns: 28px 44px minmax(0, 2fr) minmax(0, 1.15fr) 52px 112px 32px;
+}
+
+.playlist-track-row--custom.playlist-track-row--has-plays {
+  grid-template-columns: 28px 44px minmax(0, 2fr) minmax(0, 1.15fr) auto 52px 112px 32px;
 }
 
 .playlist-track-row:focus-visible {
@@ -4201,14 +4210,18 @@
   white-space: nowrap;
 }
 
-.playlist-track-plays:empty {
+.playlist-track-plays:empty,
+.playlist-track-plays[hidden] {
   display: none;
 }
 
 .playlist-track-duration {
+  min-width: 0;
   text-align: right;
   font-size: 0.78rem;
   font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  overflow: hidden;
   color: var(--text-secondary);
 }
 
@@ -4290,25 +4303,35 @@
 
 @media (max-width: 1020px) {
   .playlist-detail-stage {
-    grid-template-columns: minmax(190px, 31%) minmax(0, 1fr);
-    gap: 20px;
+    grid-template-columns: minmax(120px, 21%) minmax(0, 1fr);
+    gap: 14px;
+  }
+
+  .playlist-detail-right {
+    padding: 16px;
   }
 
   .playlist-detail-vinyl {
-    width: clamp(300px, 38vw, 440px);
-    margin-left: clamp(-150px, -11vw, -75px);
+    width: clamp(260px, 34vw, 380px);
+    margin-left: clamp(-140px, -11vw, -75px);
   }
 
   .playlist-track-row {
-    grid-template-columns: 24px 40px minmax(120px, 1.6fr) minmax(90px, 1fr) auto 48px 30px;
+    grid-template-columns: 22px 38px minmax(0, 2fr) minmax(0, 1.1fr) 44px 104px;
+    gap: 8px;
+    padding: 8px 10px;
+  }
+
+  .playlist-track-row--has-plays {
+    grid-template-columns: 22px 38px minmax(0, 2fr) minmax(0, 1.1fr) auto 44px 104px;
   }
 
   .playlist-track-row--custom {
-    grid-template-columns: 24px 40px minmax(120px, 1.6fr) minmax(90px, 1fr) auto 48px 30px 30px;
+    grid-template-columns: 22px 38px minmax(0, 2fr) minmax(0, 1.1fr) 44px 104px 28px;
   }
 
-  .playlist-track-cell--album {
-    display: none;
+  .playlist-track-row--custom.playlist-track-row--has-plays {
+    grid-template-columns: 22px 38px minmax(0, 2fr) minmax(0, 1.1fr) auto 44px 104px 28px;
   }
 }
 

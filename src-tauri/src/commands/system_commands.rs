@@ -107,6 +107,8 @@ fn build_uninstaller_command(uninstaller_path: &std::path::Path) -> std::process
     // Run NSIS silently without _?= so NSIS copies itself to TEMP and cleanly deletes
     // aurelis.exe, uninstall.exe, shortcuts, and the uninstall registry entry after exit.
     cmd.arg("/S");
+    // Use TEMP as the child working directory so the uninstaller never holds a lock on $INSTDIR.
+    cmd.current_dir(std::env::temp_dir());
     #[cfg(windows)]
     {
         use std::os::windows::process::CommandExt;
@@ -132,7 +134,7 @@ fn spawn_nsis_uninstaller(
 
     tracing::info!(
         uninstaller = %uninstaller_path.display(),
-        "Spawning AURELIS Windows NSIS uninstaller silently (/S)"
+        "UNINSTALLER_PATH_RESOLVED"
     );
 
     let child = build_uninstaller_command(&uninstaller_path)
@@ -152,7 +154,7 @@ fn spawn_nsis_uninstaller(
     tracing::info!(
         uninstaller = %uninstaller_path.display(),
         pid = child.id(),
-        "AURELIS Windows NSIS uninstaller process started"
+        "UNINSTALLER_PROCESS_STARTED"
     );
 
     Ok(uninstaller_path)
@@ -167,6 +169,7 @@ pub fn system_uninstall_app(
     app: tauri::AppHandle,
     state: State<'_, AppState>,
 ) -> Result<(), AppError> {
+    tracing::info!("UNINSTALL_COMMAND_RECEIVED");
     let current_exe = std::env::current_exe().ok();
     let local_app_data = std::env::var_os("LOCALAPPDATA");
     let _uninstaller_path =
@@ -188,6 +191,7 @@ pub fn system_reset_app_data(
     app: tauri::AppHandle,
     state: State<'_, AppState>,
 ) -> Result<(), AppError> {
+    tracing::info!("RESET_COMMAND_RECEIVED");
     let _ = state.playback_service.stop();
     state.library_service.shutdown();
     state.database.close_for_reset()?;
@@ -302,6 +306,7 @@ mod tests {
         let path = std::path::Path::new("C:\\Users\\Test\\AppData\\Local\\AURELIS\\uninstall.exe");
         let cmd = build_uninstaller_command(path);
         assert_eq!(cmd.get_program(), path.as_os_str());
+        assert_eq!(cmd.get_current_dir(), Some(std::env::temp_dir().as_path()));
         let args: Vec<&std::ffi::OsStr> = cmd.get_args().collect();
         assert_eq!(args, vec![std::ffi::OsStr::new("/S")]);
         assert!(

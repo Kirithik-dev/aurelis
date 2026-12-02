@@ -4413,11 +4413,9 @@ async function initApp() {
     const artistEl = document.createElement("span");
     artistEl.className = "playlist-track-cell";
 
-    const albumEl = document.createElement("span");
-    albumEl.className = "playlist-track-cell playlist-track-cell--album";
-
     const playsEl = document.createElement("span");
     playsEl.className = "playlist-track-plays";
+    playsEl.hidden = true;
 
     const durEl = document.createElement("span");
     durEl.className = "playlist-track-duration";
@@ -4452,14 +4450,13 @@ async function initApp() {
     menuBtn.setAttribute("aria-expanded", "false");
     menuBtn.innerHTML = createThreeDotIcon();
 
-    li.append(indexEl, artEl, titleWrap, artistEl, albumEl, playsEl, durEl, actionsCell, menuBtn);
+    li.append(indexEl, artEl, titleWrap, artistEl, playsEl, durEl, actionsCell, menuBtn);
     li._refs = {
       indexEl,
       artEl,
       titleEl,
       unavailableBadge,
       artistEl,
-      albumEl,
       playsEl,
       durEl,
       favBtn,
@@ -4546,7 +4543,6 @@ async function initApp() {
       titleEl,
       unavailableBadge,
       artistEl,
-      albumEl,
       playsEl,
       durEl,
       favBtn,
@@ -4576,16 +4572,12 @@ async function initApp() {
       artistEl.title = artistText;
     }
 
-    const albumText = track.album || "";
-    if (albumEl.textContent !== albumText) {
-      albumEl.textContent = albumText;
-      albumEl.title = albumText;
-    }
-
     const playCount = playCountMap?.get(track.id);
     const playsText =
       playCount != null ? `${playCount} ${playCount === 1 ? "play" : "plays"}` : "";
     if (playsEl.textContent !== playsText) playsEl.textContent = playsText;
+    playsEl.hidden = !playsText;
+    row.classList.toggle("playlist-track-row--has-plays", Boolean(playsText));
 
     const durText = track.durationMs != null ? formatTime(track.durationMs) : "--:--";
     if (durEl.textContent !== durText) durEl.textContent = durText;
@@ -7989,6 +7981,7 @@ async function initApp() {
     }
     if (btnUninstallCancel) btnUninstallCancel.disabled = true;
     try {
+      console.log("UNINSTALL_UI_CONFIRMED");
       await systemUninstallApp(false);
     } catch (err) {
       const msg = `Uninstall AURELIS failed: ${formatError(err)}`;
