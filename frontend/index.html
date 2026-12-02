@@ -1166,7 +1166,7 @@
                   <div class="settings-uninstall-row">
                     <div>
                       <strong>Delete AURELIS Data</strong>
-                      <small class="settings-row-hint">Clears local database, profile, playlists, cache, and logs while keeping AURELIS installed. Original music files are never altered or deleted.</small>
+                      <small class="settings-row-hint">Clear your library, profile and preferences while keeping AURELIS installed.</small>
                     </div>
                     <button id="btn-reset-app-data" type="button" class="btn btn--compact">Delete AURELIS Data</button>
                   </div>
@@ -1174,7 +1174,7 @@
                   <div class="settings-uninstall-row">
                     <div>
                       <strong style="color:#ffb4ae;">Uninstall AURELIS</strong>
-                      <small class="settings-row-hint">Launches the Windows uninstaller to remove AURELIS. Your original music files are never altered or deleted.</small>
+                      <small class="settings-row-hint">Remove the AURELIS application from this computer. Your original music files will remain untouched.</small>
                     </div>
                     <button id="btn-uninstall-aurelis" type="button" class="btn btn--danger btn--compact">Uninstall AURELIS</button>
                   </div>
@@ -1506,18 +1506,20 @@
     <section id="aurelis-reset-screen" class="aurelis-fullscreen-overlay" role="dialog" aria-modal="true" aria-labelledby="reset-screen-title" hidden>
       <div class="aurelis-fullscreen-card">
         <span class="aurelis-fullscreen-eyebrow">AURELIS</span>
-        <h1 id="reset-screen-title" class="aurelis-fullscreen-heading">Reset AURELIS Data?</h1>
+        <h1 id="reset-screen-title" class="aurelis-fullscreen-heading">A fresh beginning.</h1>
         <p class="aurelis-fullscreen-copy">
-          This clears your local library index, listener profile, preferences, playlists, cached artwork, and logs, then closes the app.
+          Your listening space, ready to start anew.
         </p>
         <div class="aurelis-fullscreen-divider"></div>
         <p class="aurelis-fullscreen-note">
-          <strong>Your original music files will NOT be deleted, and AURELIS remains installed.</strong>
+          This will erase your AURELIS library database, listener profile, preferences, playlists, cached artwork and logs.<br />
+          <strong>Your original music files will remain exactly where they are. AURELIS will remain installed.</strong><br />
+          This action cannot be undone.
         </p>
         <p id="reset-error" class="aurelis-fullscreen-note" role="alert" style="color: #ff6b6b;" hidden></p>
         <div class="aurelis-fullscreen-actions">
           <button id="btn-reset-cancel" type="button" class="btn">Cancel</button>
-          <button id="btn-reset-confirm" type="button" class="btn btn--danger">Delete AURELIS Data</button>
+          <button id="btn-reset-confirm" type="button" class="btn btn--danger">Delete App Data</button>
         </div>
       </div>
     </section>
@@ -1526,18 +1528,19 @@
     <section id="aurelis-uninstall-screen" class="aurelis-fullscreen-overlay" role="dialog" aria-modal="true" aria-labelledby="uninstall-screen-title" hidden>
       <div class="aurelis-fullscreen-card">
         <span class="aurelis-fullscreen-eyebrow">AURELIS</span>
-        <h1 id="uninstall-screen-title" class="aurelis-fullscreen-heading">Before you go.</h1>
+        <h1 id="uninstall-screen-title" class="aurelis-fullscreen-heading">Until we meet again.</h1>
         <p class="aurelis-fullscreen-copy">
-          Thank you for letting AURELIS be part of your listening journey. Your music was always yours. Keep listening.
+          Thank you for making AURELIS part of your listening journey.
         </p>
         <div class="aurelis-fullscreen-divider"></div>
         <p class="aurelis-fullscreen-note">
-          Uninstalling AURELIS launches the official Windows uninstaller and closes the app so AURELIS can be removed from your system.
-          <strong>Your original music files will NOT be deleted, moved, or modified.</strong>
+          This will launch the Windows uninstaller and remove AURELIS from this computer.<br />
+          <strong>Your original music files will remain untouched.</strong><br />
+          You can always return whenever the music calls.
         </p>
         <p id="uninstall-error" class="aurelis-fullscreen-note" role="alert" style="color: #ff6b6b;" hidden></p>
         <div class="aurelis-fullscreen-actions">
-          <button id="btn-uninstall-cancel" type="button" class="btn">Cancel</button>
+          <button id="btn-uninstall-cancel" type="button" class="btn">Keep AURELIS</button>
           <button id="btn-uninstall-delete" type="button" class="btn btn--danger">Uninstall AURELIS</button>
         </div>
       </div>

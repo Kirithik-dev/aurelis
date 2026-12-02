@@ -7920,7 +7920,7 @@ async function initApp() {
     }
     if (btnResetConfirm) {
       btnResetConfirm.disabled = false;
-      btnResetConfirm.textContent = "Delete AURELIS Data";
+      btnResetConfirm.textContent = "Delete App Data";
     }
     if (btnResetCancel) btnResetCancel.disabled = false;
     if (resetScreen) resetScreen.hidden = false;
@@ -7949,7 +7949,7 @@ async function initApp() {
       showFeedback(msg);
       if (btnResetConfirm) {
         btnResetConfirm.disabled = false;
-        btnResetConfirm.textContent = "Delete AURELIS Data";
+        btnResetConfirm.textContent = "Delete App Data";
       }
       if (btnResetCancel) btnResetCancel.disabled = false;
     }

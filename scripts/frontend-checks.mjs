@@ -44,12 +44,20 @@ assert.equal(appJs.includes("systemGetUserGreeting("), false, "Startup must not 
 assert.ok(appJs.includes('const userGreetingName = needsOnboarding ? "Listener" : appSettings.displayName.trim()'), "Missing strict Listener fallback when onboarding is required");
 assert.ok(appJs.includes("original audio file will remain untouched"), "Missing non-destructive track removal text");
 
-// 6. Verify Uninstall AURELIS vs Delete AURELIS Data separation
+// 6. Verify Uninstall AURELIS vs Delete AURELIS Data separation and distinct copy/IDs
 assert.ok(html.includes('id="btn-reset-app-data"'), "Missing Delete AURELIS Data button");
 assert.ok(html.includes('id="aurelis-reset-screen"'), "Missing Delete AURELIS Data confirmation screen");
-assert.ok(html.includes('id="btn-reset-confirm"'), "Missing Delete AURELIS Data confirm button");
+assert.ok(html.includes("A fresh beginning."), "Missing reset confirmation heading");
+assert.ok(html.includes('id="btn-reset-confirm"'), "Missing Delete App Data confirm button");
+assert.ok(html.includes(">Delete App Data</button>"), "Reset confirm button must be labelled Delete App Data");
+assert.ok(html.includes('id="reset-error"'), "Missing reset error alert element");
+
 assert.ok(html.includes('id="btn-uninstall-aurelis"'), "Missing Uninstall AURELIS button");
+assert.ok(html.includes('id="aurelis-uninstall-screen"'), "Missing Uninstall AURELIS confirmation screen");
+assert.ok(html.includes("Until we meet again."), "Missing uninstall confirmation heading");
+assert.ok(html.includes(">Keep AURELIS</button>"), "Uninstall cancel button must be labelled Keep AURELIS");
 assert.ok(html.includes('id="btn-uninstall-delete"'), "Missing Uninstall AURELIS confirm button");
+assert.ok(html.includes('id="uninstall-error"'), "Missing uninstall error alert element");
 
 const resetHandlerMatch = appJs.match(/btnResetConfirm\?\.addEventListener\("click",[\s\S]*?\n  \}\);/);
 assert.ok(resetHandlerMatch, "Missing btnResetConfirm click handler");
@@ -60,6 +68,7 @@ const uninstallHandlerMatch = appJs.match(/btnUninstallDelete\?\.addEventListene
 assert.ok(uninstallHandlerMatch, "Missing btnUninstallDelete click handler");
 assert.ok(uninstallHandlerMatch[0].includes("systemUninstallApp(false)"), "btnUninstallDelete must call systemUninstallApp(false)");
 assert.equal(uninstallHandlerMatch[0].includes("systemResetAppData"), false, "btnUninstallDelete must never fall back to systemResetAppData");
+assert.ok(uninstallHandlerMatch[0].includes("uninstallError"), "btnUninstallDelete must surface errors in #uninstall-error");
 
 // 7. Verify library track-row CSS prevents metadata/duration/action-button overlap
 const layoutCss = fs.readFileSync(path.join(root, "frontend/styles/layout.css"), "utf8");
