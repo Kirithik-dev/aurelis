@@ -1,6 +1,6 @@
 [package]
 name = "aurelis"
-version = "0.1.0"
+version = "1.0.0"
 description = "AURELIS — A premium, local-first Windows desktop music player"
 authors = ["Kirithik"]
 edition = "2021"
