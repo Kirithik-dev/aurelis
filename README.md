@@ -1,105 +1,97 @@
 # AURELIS
 
-**Private, local-first desktop music player for Windows.**
+**A private, local-first music player for Windows.**
 
-AURELIS is built for listeners who own their local music library and want a calm, responsive, cinema-grade desktop player with zero cloud accounts, zero telemetry, and strict protection for original audio files.
+AURELIS is a desktop music player for people who keep and manage their own music collection. Your library stays on your computer: no streaming account, cloud library, or telemetry.
 
----
+## Download AURELIS v1.0.0
 
-## Supported Platforms
+**[Download AURELIS v1.0.0 for Windows (64-bit)](https://github.com/Kirithik-dev/aurelis/releases/latest/download/AURELIS_1.0.0_x64-setup.exe)**
 
-- **Windows 10 / Windows 11 (x64)** with Microsoft Edge WebView2 Runtime.
+The download is the Windows installer **.exe itself**. No ZIP extraction is required.
 
----
+1. Download `AURELIS_1.0.0_x64-setup.exe`.
+2. Double-click the installer and follow the setup.
+3. Launch AURELIS from the Desktop or Start Menu shortcut.
 
-## Current Features
+AURELIS installs for the current Windows user and normally does not require administrator elevation.
 
-- **Native Rust Audio Engine**: Gap-free local audio decoding (`symphonia` + `cpal` + `ringbuf`), 10-band equalizer, bass boost, preamp, soft limiter, and real-time waveform/spectrum visualizer.
-- **Non-Destructive Library Management**: Import local folders or individual audio files with automatic metadata (`lofty`) and embedded artwork extraction. Removing a track from AURELIS removes only the database record—your original audio files remain untouched on disk.
-- **Custom & Smart Playlists**: Custom playlists with custom cover artwork, drag-and-drop ordering, Favorites, Search, and dynamic *Most Played* tracking.
-- **Global Keyboard Controls**: System-wide Windows media keys and configurable playback shortcuts for Play/Pause, Next, Previous, Volume Up/Down, and Mute.
-- **First-Launch & Complete Reset Lifecycle**: Local listener identity onboarding stored in SQLite, fluted-glass startup screen, and an in-app **Delete AURELIS** data-reset option that clears AURELIS-owned state and exits cleanly without touching your music files.
+**Platform:** Windows 10 / Windows 11, x64. Microsoft Edge WebView2 Runtime is required.
 
----
+## Features
 
-## Technology Stack
+- **Local music library:** Import individual audio files or scan folders; read metadata and embedded artwork.
+- **Non-destructive library management:** Removing a track from AURELIS removes its library entry, not your original music file.
+- **Custom and smart playlists:** Create playlists, customize covers, reorder tracks, and use dynamic Most Played and Favorites views.
+- **Audio controls:** Native Rust playback engine, 10-band equalizer, bass boost, preamp, limiter, and visualizers.
+- **Keyboard controls:** Windows media keys and configurable global playback shortcuts.
+- **Local-first storage:** Library, settings, artwork cache, and logs are stored on your computer.
 
-- **Desktop Shell & Backend**: Tauri 2, Rust (`rusqlite` with bundled SQLite WAL mode, `cpal`, `symphonia`, `lofty`, `notify`, `windows-sys`)
-- **Frontend**: Vanilla HTML, CSS, and ES-module JavaScript (no React, Electron, or Node.js runtime)
-- **Windows Packaging**: NSIS per-user installer (`currentUser` mode)
+## Your music and app data
 
----
+AURELIS is designed to leave original music files untouched.
 
-## Installing AURELIS (NSIS Installer)
+- **Remove a track:** Removes its AURELIS library record; the original audio file stays where it is.
+- **Delete AURELIS Data:** Clears AURELIS-owned settings, database, cached artwork, and logs. The application remains installed. Original music files are not deleted.
+- **Uninstall AURELIS:** Use **Windows Settings → Apps → Installed apps → AURELIS** or the AURELIS entry in the Start Menu. This removes the installed application; it does not delete your original music collection.
 
-1. Obtain `AURELIS_0.1.0_x64-setup.exe` from the Windows Release Build workflow artifact or build it from source (see below).
-2. Run `AURELIS_0.1.0_x64-setup.exe`. It installs in per-user mode without requiring administrator elevation.
-3. Launch AURELIS from the **Desktop** or **Start Menu** shortcut.
+## Technology
 
-### Ordinary Uninstallation vs. In-App "Delete AURELIS"
+- **Desktop/backend:** Tauri 2 and Rust
+- **Frontend:** Vanilla HTML, CSS, and JavaScript ES modules
+- **Database:** SQLite
+- **Audio:** Symphonia, CPAL, and related Rust audio components
+- **Windows installer:** NSIS, per-user installation
 
-- **Ordinary Windows Uninstall** (Settings → Apps → Installed Apps → AURELIS): Removes the installed AURELIS program binaries and shortcuts. Your original music files are never touched.
-- **In-App Delete AURELIS** (Settings → Application & Identity → Uninstall AURELIS → Delete AURELIS): Closes SQLite connections, deletes AURELIS-owned application data (`%LOCALAPPDATA%\AURELIS` database, settings, cached artwork, and logs), and exits the application while leaving the program installed and leaving all original music files untouched. On next launch, AURELIS starts as a fresh installation.
+## Troubleshooting
 
----
+- **Logs:** `%LOCALAPPDATA%\AURELIS\logs\aurelis.log`
+- **WebView2:** Install the Microsoft Edge WebView2 Runtime if the application does not launch.
+- **Developer environment checks:** Run `.`scripts\doctor.ps1` in PowerShell.
 
-## Troubleshooting & Diagnostics
-
-- **Diagnostic Logs**: Runtime logs are written to `%LOCALAPPDATA%\AURELIS\logs\aurelis.log`.
-- **WebView2 Missing**: Ensure Microsoft Edge WebView2 Runtime is installed on Windows 10/11.
-- **Build Errors on Windows**: Run `.\scripts\doctor.ps1` to verify Rust, MSVC build tools, and WebView2 prerequisites.
-
----
-
-## Developer Setup & Build Instructions
+## Build from source (Windows)
 
 ### Prerequisites
 
-- Windows 10 / 11 (x64) with Visual Studio C++ Build Tools (MSVC)
-- [Rust](https://rustup.rs/) (`stable`, matching `rust-toolchain.toml`, with `rustfmt` and `clippy`)
-- [Node.js](https://nodejs.org/) (v22+ recommended, for `@tauri-apps/cli` bundling and frontend checks)
+- Windows 10/11 x64
+- Visual Studio C++ Build Tools (MSVC)
+- Rust stable with `rustfmt` and `clippy`
+- Node.js 22 or later
 
-### Development & Build Commands
+### Commands
 
 ```powershell
-# Run Tauri development window
+# Run the development application
 .\scripts\dev.ps1
 
-# Run full validation and build the NSIS release installer
+# Run validation and build the NSIS installer
 .\scripts\build.ps1
 ```
 
 Build outputs:
-- **Release Application Binary**: `src-tauri\target\release\aurelis.exe`
-- **NSIS Installer**: `src-tauri\target\release\bundle\nsis\AURELIS_0.1.0_x64-setup.exe`
 
-### Automated Verification Commands
+- Application: `src-tauri\target\release\aurelis.exe`
+- Installer: `src-tauri\target\release\bundle\nsis\AURELIS_1.0.0_x64-setup.exe`
+
+### Verification
 
 ```powershell
-# Frontend syntax & regression checks
 node --experimental-vm-modules scripts/frontend-checks.mjs
-
-# Rust formatting, lint, and test suite
 cargo fmt --manifest-path src-tauri/Cargo.toml --check
 cargo clippy --manifest-path src-tauri/Cargo.toml --all-targets -- -D warnings
 cargo test --manifest-path src-tauri/Cargo.toml
 ```
 
----
-
-## Repository Structure
+## Project layout
 
 ```text
 aurelis/
-├── .github/workflows/       # Windows CI & manual NSIS release workflows
-├── frontend/                # Vanilla HTML, CSS, ES-module JS & local fonts
-├── scripts/                 # PowerShell dev/build/doctor & frontend check scripts
-└── src-tauri/               # Rust backend, Tauri 2 config, icons & SQLite migrations
+├── .github/workflows/       # Windows CI and release build
+├── frontend/                # HTML, CSS, JavaScript, and assets
+├── scripts/                 # PowerShell development/build scripts
+└── src-tauri/               # Rust backend, Tauri configuration, icons
 ```
 
----
+## Releases
 
-## Known Limitations
-
-- Windows-only distribution (`x86_64-pc-windows-msvc`).
-- Physical installer execution, Desktop/Start Menu shortcut launching, and live hardware media-key verification must be performed on a Windows desktop session outside headless CI.
+Published versions and direct Windows installer downloads are listed on the [GitHub Releases page](https://github.com/Kirithik-dev/aurelis/releases).
