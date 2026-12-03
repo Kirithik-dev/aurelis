@@ -1140,7 +1140,7 @@
                   </button>
                   <div>
                     <h2 id="settings-application-title" class="settings-card-title">Application &amp; Identity</h2>
-                    <p class="settings-card-subtitle">Listener profile, version info, and uninstallation.</p>
+                    <p class="settings-card-subtitle">Listener profile, version info, and local data reset.</p>
                   </div>
                 </div>
               </div>
@@ -1169,14 +1169,6 @@
                       <small class="settings-row-hint">Clear your library, profile and preferences while keeping AURELIS installed.</small>
                     </div>
                     <button id="btn-reset-app-data" type="button" class="btn btn--compact">Delete AURELIS Data</button>
-                  </div>
-
-                  <div class="settings-uninstall-row">
-                    <div>
-                      <strong style="color:#ffb4ae;">Uninstall AURELIS</strong>
-                      <small class="settings-row-hint">Remove the AURELIS application from this computer. Your original music files will remain untouched.</small>
-                    </div>
-                    <button id="btn-uninstall-aurelis" type="button" class="btn btn--danger btn--compact">Uninstall AURELIS</button>
                   </div>
                 </div>
               </div>
@@ -1520,28 +1512,6 @@
         <div class="aurelis-fullscreen-actions">
           <button id="btn-reset-cancel" type="button" class="btn">Cancel</button>
           <button id="btn-reset-confirm" type="button" class="btn btn--danger">Delete App Data</button>
-        </div>
-      </div>
-    </section>
-
-    <!-- Full-Screen Branded Uninstall AURELIS Experience -->
-    <section id="aurelis-uninstall-screen" class="aurelis-fullscreen-overlay" role="dialog" aria-modal="true" aria-labelledby="uninstall-screen-title" hidden>
-      <div class="aurelis-fullscreen-card">
-        <span class="aurelis-fullscreen-eyebrow">AURELIS</span>
-        <h1 id="uninstall-screen-title" class="aurelis-fullscreen-heading">Until we meet again.</h1>
-        <p class="aurelis-fullscreen-copy">
-          Thank you for making AURELIS part of your listening journey.
-        </p>
-        <div class="aurelis-fullscreen-divider"></div>
-        <p class="aurelis-fullscreen-note">
-          This will launch the Windows uninstaller and remove AURELIS from this computer.<br />
-          <strong>Your original music files will remain untouched.</strong><br />
-          You can always return whenever the music calls.
-        </p>
-        <p id="uninstall-error" class="aurelis-fullscreen-note" role="alert" style="color: #ff6b6b;" hidden></p>
-        <div class="aurelis-fullscreen-actions">
-          <button id="btn-uninstall-cancel" type="button" class="btn">Keep AURELIS</button>
-          <button id="btn-uninstall-delete" type="button" class="btn btn--danger">Uninstall AURELIS</button>
         </div>
       </div>
     </section>

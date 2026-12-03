@@ -72,7 +72,6 @@ import {
   settingsGet,
   settingsUpdate,
   systemResetAppData,
-  systemUninstallApp,
   getAppInfo,
   windowClose,
   windowIsMaximized,
@@ -2342,7 +2341,7 @@ async function initApp() {
       activeWebcamId = "";
       latestRawLandmarks = null;
       airWebcamTransition = airWebcamTransition
-        .catch(() => {})
+        .catch(() => { })
         .then(async () => {
           if (isAirActive && mode === "webcam" && (status?.cameraStatus === "detecting" || airRuntimeStatus?.cameraStatus === "detecting")) {
             try {
@@ -4537,6 +4536,10 @@ async function initApp() {
   }
 
   function syncPlaylistDetailTrackRow(row, track, index, playCountMap) {
+    // Remove legacy Album/Mix cells from playlist rows.
+    row.querySelectorAll(
+      ".playlist-track-cell--album, .playlist-track-album, [data-column='album']"
+    ).forEach((element) => element.remove());
     const {
       indexEl,
       artEl,
@@ -7898,7 +7901,7 @@ async function initApp() {
     }
   });
 
-  // --- Farewell & Uninstallation Flow ---
+  // --- Application Data Reset Flow ---
   const btnResetAppData = document.getElementById("btn-reset-app-data");
   const resetScreen = document.getElementById("aurelis-reset-screen");
   const resetError = document.getElementById("reset-error");
@@ -7944,57 +7947,6 @@ async function initApp() {
         btnResetConfirm.textContent = "Delete App Data";
       }
       if (btnResetCancel) btnResetCancel.disabled = false;
-    }
-  });
-
-  const btnUninstallAurelis = document.getElementById("btn-uninstall-aurelis");
-  const uninstallScreen = document.getElementById("aurelis-uninstall-screen");
-  const uninstallError = document.getElementById("uninstall-error");
-  const btnUninstallCancel = document.getElementById("btn-uninstall-cancel");
-  const btnUninstallDelete = document.getElementById("btn-uninstall-delete");
-
-  btnUninstallAurelis?.addEventListener("click", () => {
-    if (uninstallError) {
-      uninstallError.textContent = "";
-      uninstallError.hidden = true;
-    }
-    if (btnUninstallDelete) {
-      btnUninstallDelete.disabled = false;
-      btnUninstallDelete.textContent = "Uninstall AURELIS";
-    }
-    if (btnUninstallCancel) btnUninstallCancel.disabled = false;
-    if (uninstallScreen) {
-      uninstallScreen.hidden = false;
-    }
-  });
-  btnUninstallCancel?.addEventListener("click", () => {
-    if (uninstallScreen) uninstallScreen.hidden = true;
-  });
-  btnUninstallDelete?.addEventListener("click", async () => {
-    if (uninstallError) {
-      uninstallError.textContent = "";
-      uninstallError.hidden = true;
-    }
-    if (btnUninstallDelete) {
-      btnUninstallDelete.disabled = true;
-      btnUninstallDelete.textContent = "Launching uninstaller...";
-    }
-    if (btnUninstallCancel) btnUninstallCancel.disabled = true;
-    try {
-      console.log("UNINSTALL_UI_CONFIRMED");
-      await systemUninstallApp(false);
-    } catch (err) {
-      const msg = `Uninstall AURELIS failed: ${formatError(err)}`;
-      if (uninstallError) {
-        uninstallError.textContent = msg;
-        uninstallError.hidden = false;
-      }
-      showFeedback(msg);
-      if (btnUninstallDelete) {
-        btnUninstallDelete.disabled = false;
-        btnUninstallDelete.textContent = "Uninstall AURELIS";
-      }
-      if (btnUninstallCancel) btnUninstallCancel.disabled = false;
     }
   });
   btnAirCalibrate?.addEventListener("click", async () => {

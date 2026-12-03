@@ -26,10 +26,6 @@ export async function systemGetUserGreeting() {
   return getInvoke()("system_get_user_greeting");
 }
 
-export async function systemUninstallApp(removeAppData = false) {
-  return getInvoke()("system_uninstall_app", { removeAppData });
-}
-
 export async function systemResetAppData() {
   return getInvoke()("system_reset_app_data");
 }

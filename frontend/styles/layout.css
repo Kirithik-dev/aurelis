@@ -464,7 +464,8 @@
 
 .dock-viewport {
   width: 54px;
-  height: 186px; /* Exactly 3 × 50px icons + 2 × 16px gaps + 4px padding */
+  height: 186px;
+  /* Exactly 3 × 50px icons + 2 × 16px gaps + 4px padding */
   overflow: hidden;
   position: relative;
 }
@@ -873,6 +874,7 @@
 }
 
 @media (max-width: 1080px) {
+
   .track-list-header,
   .track-row {
     grid-template-columns: 46px minmax(0, 1.8fr) minmax(0, 1fr) minmax(0, 1fr) 60px 112px;
@@ -1674,22 +1676,18 @@
   height: 152px;
   border-radius: 50%;
   background:
-    conic-gradient(
-      from 35deg,
+    conic-gradient(from 35deg,
       rgba(232, 176, 136, 0.16) 0deg,
       transparent 50deg,
       rgba(233, 221, 210, 0.08) 125deg,
       transparent 185deg,
       rgba(232, 176, 136, 0.14) 255deg,
-      transparent 320deg
-    ),
-    repeating-radial-gradient(
-      circle,
+      transparent 320deg),
+    repeating-radial-gradient(circle,
       #131315 0px,
       #131315 2px,
       #1e1c1b 3px,
-      #0d0d0f 4px
-    );
+      #0d0d0f 4px);
   border: 1px solid rgba(232, 176, 136, 0.28);
   box-shadow: 0 14px 32px rgba(0, 0, 0, 0.68);
   display: grid;
@@ -1711,8 +1709,13 @@
 }
 
 @keyframes aurelis-vinyl-spin {
-  from { transform: rotate(0deg); }
-  to { transform: rotate(360deg); }
+  from {
+    transform: rotate(0deg);
+  }
+
+  to {
+    transform: rotate(360deg);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -1946,8 +1949,15 @@
 }
 
 @keyframes aurelis-spectrum {
-  0% { transform: scaleY(0.4); opacity: 0.5; }
-  100% { transform: scaleY(1.15); opacity: 0.95; }
+  0% {
+    transform: scaleY(0.4);
+    opacity: 0.5;
+  }
+
+  100% {
+    transform: scaleY(1.15);
+    opacity: 0.95;
+  }
 }
 
 .hero-timeline-row {
@@ -1973,11 +1983,9 @@
 
 .aurelis-slider--hero {
   width: 100%;
-  background: linear-gradient(
-    to right,
-    var(--accent-primary) var(--progress, 0%),
-    rgba(169, 154, 145, 0.22) var(--progress, 0%)
-  );
+  background: linear-gradient(to right,
+      var(--accent-primary) var(--progress, 0%),
+      rgba(169, 154, 145, 0.22) var(--progress, 0%));
 }
 
 /* ============================================================================
@@ -2195,23 +2203,21 @@
   align-items: stretch;
 }
 
-.home-split-row > .split-col:nth-child(2) {
+.home-split-row>.split-col:nth-child(2) {
   position: relative;
 }
 
-.home-split-row > .split-col:nth-child(2)::before {
+.home-split-row>.split-col:nth-child(2)::before {
   content: "";
   position: absolute;
   left: -12px;
   top: 4px;
   bottom: 4px;
   width: 1px;
-  background: linear-gradient(
-    180deg,
-    rgba(48, 41, 37, 0.2) 0%,
-    rgba(232, 176, 136, 0.16) 50%,
-    rgba(48, 41, 37, 0.2) 100%
-  );
+  background: linear-gradient(180deg,
+      rgba(48, 41, 37, 0.2) 0%,
+      rgba(232, 176, 136, 0.16) 50%,
+      rgba(48, 41, 37, 0.2) 100%);
   pointer-events: none;
 }
 
@@ -2594,12 +2600,10 @@
 .landscape-card-scrim {
   position: absolute;
   inset: 0;
-  background: linear-gradient(
-    180deg,
-    rgba(11, 11, 13, 0.14) 0%,
-    rgba(11, 11, 13, 0.52) 48%,
-    rgba(11, 11, 13, 0.92) 100%
-  );
+  background: linear-gradient(180deg,
+      rgba(11, 11, 13, 0.14) 0%,
+      rgba(11, 11, 13, 0.52) 48%,
+      rgba(11, 11, 13, 0.92) 100%);
 }
 
 .landscape-card-content {
@@ -2798,11 +2802,9 @@
 
 .aurelis-slider--progress {
   width: 100%;
-  background: linear-gradient(
-    to right,
-    var(--accent-primary) var(--progress, 0%),
-    rgba(169, 154, 145, 0.22) var(--progress, 0%)
-  );
+  background: linear-gradient(to right,
+      var(--accent-primary) var(--progress, 0%),
+      rgba(169, 154, 145, 0.22) var(--progress, 0%));
 }
 
 .seek-tooltip {
@@ -3029,25 +3031,55 @@
 }
 
 @keyframes aurelis-bloom-a {
-  0% { transform: translate(0, 0) scale(1); }
-  100% { transform: translate(48px, 32px) scale(1.08); }
+  0% {
+    transform: translate(0, 0) scale(1);
+  }
+
+  100% {
+    transform: translate(48px, 32px) scale(1.08);
+  }
 }
 
 @keyframes aurelis-bloom-b {
-  0% { transform: translate(0, 0) scale(1); }
-  100% { transform: translate(-42px, -28px) scale(1.06); }
+  0% {
+    transform: translate(0, 0) scale(1);
+  }
+
+  100% {
+    transform: translate(-42px, -28px) scale(1.06);
+  }
 }
 
 @keyframes aurelis-particle-float {
-  0% { transform: translateY(0); opacity: 0; }
-  12% { opacity: 0.42; }
-  85% { opacity: 0.28; }
-  100% { transform: translateY(-95vh); opacity: 0; }
+  0% {
+    transform: translateY(0);
+    opacity: 0;
+  }
+
+  12% {
+    opacity: 0.42;
+  }
+
+  85% {
+    opacity: 0.28;
+  }
+
+  100% {
+    transform: translateY(-95vh);
+    opacity: 0;
+  }
 }
 
 @keyframes aurelis-view-enter {
-  from { opacity: 0; transform: translateY(6px); }
-  to { opacity: 1; transform: translateY(0); }
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 .view-section:not([hidden]) {
@@ -3055,6 +3087,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+
   .ambient-bloom,
   .ambient-particle,
   .view-section:not([hidden]) {
@@ -3212,12 +3245,10 @@
   position: absolute;
   inset: 0;
   z-index: 2;
-  background: linear-gradient(
-    180deg,
-    rgba(11, 11, 13, 0.08) 0%,
-    rgba(11, 11, 13, 0.18) 55%,
-    rgba(11, 11, 13, 0.72) 100%
-  );
+  background: linear-gradient(180deg,
+      rgba(11, 11, 13, 0.08) 0%,
+      rgba(11, 11, 13, 0.18) 55%,
+      rgba(11, 11, 13, 0.72) 100%);
   pointer-events: none;
 }
 
@@ -3472,7 +3503,7 @@
   place-items: center;
 }
 
-.playlist-customize-preview > img.playlist-customize-preview-img,
+.playlist-customize-preview>img.playlist-customize-preview-img,
 .playlist-customize-preview .landscape-collage {
   position: absolute;
   inset: 0;
@@ -3811,18 +3842,14 @@
   inset: 0;
   background:
     radial-gradient(circle at 22% 48%, rgba(232, 176, 136, 0.06) 0%, transparent 56%),
-    linear-gradient(
-      108deg,
+    linear-gradient(108deg,
       rgba(11, 11, 13, 0.12) 0%,
       rgba(11, 11, 13, 0.24) 45%,
-      rgba(11, 11, 13, 0.34) 100%
-    ),
-    linear-gradient(
-      180deg,
+      rgba(11, 11, 13, 0.34) 100%),
+    linear-gradient(180deg,
       rgba(11, 11, 13, 0.16) 0%,
       rgba(11, 11, 13, 0.04) 44%,
-      rgba(11, 11, 13, 0.38) 100%
-    );
+      rgba(11, 11, 13, 0.38) 100%);
 }
 
 .playlist-detail-stage {
@@ -3853,13 +3880,11 @@
   margin-left: clamp(-185px, -10.5vw, -85px);
   border-radius: 50%;
   background:
-    repeating-radial-gradient(
-      circle,
+    repeating-radial-gradient(circle,
       #121214 0px,
       #121214 2px,
       #1f1c1a 3px,
-      #0c0c0e 5px
-    );
+      #0c0c0e 5px);
   border: 1px solid rgba(232, 176, 136, 0.24);
   box-shadow:
     inset 0 0 40px rgba(0, 0, 0, 0.75),
@@ -3876,6 +3901,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+
   .playlist-detail-vinyl,
   .playlist-detail-bg-media {
     animation: none !important;
@@ -3893,15 +3919,13 @@
   position: absolute;
   inset: 0;
   border-radius: 50%;
-  background: conic-gradient(
-    from 28deg,
-    rgba(232, 176, 136, 0.14) 0deg,
-    transparent 48deg,
-    rgba(233, 221, 210, 0.07) 120deg,
-    transparent 185deg,
-    rgba(232, 176, 136, 0.12) 250deg,
-    transparent 320deg
-  );
+  background: conic-gradient(from 28deg,
+      rgba(232, 176, 136, 0.14) 0deg,
+      transparent 48deg,
+      rgba(233, 221, 210, 0.07) 120deg,
+      transparent 185deg,
+      rgba(232, 176, 136, 0.12) 250deg,
+      transparent 320deg);
   pointer-events: none;
 }
 
@@ -4361,13 +4385,14 @@
 }
 
 @media (max-width: 980px) {
+
   .home-split-row,
   .home-split-row--lower {
     grid-template-columns: 1fr;
     gap: 22px;
   }
 
-  .home-split-row > .split-col:nth-child(2)::before {
+  .home-split-row>.split-col:nth-child(2)::before {
     display: none;
   }
 
@@ -4447,7 +4472,7 @@
   font-size: 1.35rem;
 }
 
-.home-grid-card-art > img,
+.home-grid-card-art>img,
 .home-grid-card-art .landscape-collage {
   width: 100%;
   height: 100%;
@@ -4468,7 +4493,7 @@
   border-radius: 4px;
 }
 
-.home-grid-card:hover .home-grid-card-art > img,
+.home-grid-card:hover .home-grid-card-art>img,
 .home-grid-card:hover .home-grid-card-art .landscape-collage {
   transform: scale(1.05);
 }
@@ -5821,18 +5846,43 @@
 }
 
 @keyframes airFloatVertical {
-  0%, 100% { transform: translateY(5px); }
-  50% { transform: translateY(-6px); }
+
+  0%,
+  100% {
+    transform: translateY(5px);
+  }
+
+  50% {
+    transform: translateY(-6px);
+  }
 }
 
 @keyframes airFlickArc {
-  0%, 100% { transform: scale(0.92) rotate(-6deg); opacity: 0.85; }
-  50% { transform: scale(1.04) rotate(5deg); opacity: 1; }
+
+  0%,
+  100% {
+    transform: scale(0.92) rotate(-6deg);
+    opacity: 0.85;
+  }
+
+  50% {
+    transform: scale(1.04) rotate(5deg);
+    opacity: 1;
+  }
 }
 
 @keyframes airPulseRing {
-  0%, 100% { transform: scale(0.95); opacity: 0.7; }
-  50% { transform: scale(1.06); opacity: 1; }
+
+  0%,
+  100% {
+    transform: scale(0.95);
+    opacity: 0.7;
+  }
+
+  50% {
+    transform: scale(1.06);
+    opacity: 1;
+  }
 }
 
 [data-reduced-motion="true"] .air-anim-float,
@@ -5842,6 +5892,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+
   .air-anim-float,
   .air-anim-flick,
   .air-anim-hold {
